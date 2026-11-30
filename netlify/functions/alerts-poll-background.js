@@ -5,12 +5,13 @@
 // be scheduled ahead of time the way "doors in 2 hours" can, since
 // there's nothing to count down to until it exists.
 //
-// Two passes, both Concerto+ only, both governed by profiles.notif_prefs
-// (the server-readable mirror of the local toggles -- see
-// migration-onsale-alerts.sql for why that had to exist):
+// Two passes, both governed by profiles.notif_prefs (the server-readable mirror of the local
+// toggles -- see migration-onsale-alerts.sql for why that had to exist):
 //
-//   A. New tour dates for artists a premium user follows
-//   B. Presale/onsale timing for shows a premium user already saved
+//   A. New tour dates for an artist a fan has favorited. Free for everyone: it is the reason
+//      anyone favorites an artist. A favorite tour counts as its artist. One alert per artist
+//      per run, however many dates were added, so a 40-date announcement is one notification.
+//   B. Presale/onsale timing for shows a Concerto+ member already saved
 //
 // And one pass that is free for everyone, because it is the difference between a saved show
 // being right and being wrong:
@@ -205,22 +206,35 @@ exports.handler = async function () {
   // missing key means enabled, matching the client's own default.
   const { data: profiles, error: profErr } = await supabase
     .from('profiles')
-    .select('id, favorite_artists, saved_events, notif_prefs')
-    .eq('is_premium', true);
+    .select('id, favorite_artists, favorite_tours, saved_events, notif_prefs, is_premium');
   if (profErr) {
     return { statusCode: 500, body: JSON.stringify({ error: profErr.message }) };
   }
 
   const onsaleEnabled = (p) => p.notif_prefs?.onsale !== false;
-  const eligible = (profiles || []).filter(onsaleEnabled);
+  const everyone = (profiles || []).filter(onsaleEnabled);
+  // Presale timing stays a Concerto+ alert.
+  const eligible = everyone.filter((p) => p.is_premium);
 
-  // ---- Pass A: new tour dates for followed artists -------------------
-  const artistToUsers = new Map();
-  for (const p of eligible) {
-    for (const artist of p.favorite_artists ?? []) {
-      if (!artistToUsers.has(artist)) artistToUsers.set(artist, []);
-      artistToUsers.get(artist).push(p.id);
+  // ---- Pass A: new tour dates for favorite artists (free) -------------
+  // A tour favorited before favorites were simplified counts as its artist.
+  const tourArtist = new Map();
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'tours.json'), 'utf8'));
+    for (const t of (Array.isArray(raw) ? raw : raw.tours || [])) {
+      if (!t || !t.artist) continue;
+      for (const k of [t.slug, t.id, t.name]) if (k) tourArtist.set(String(k).toLowerCase().trim(), t.artist);
     }
+  } catch { /* no catalogue: artist favorites still work */ }
+  const artistToUsers = new Map();
+  const follow = (artist, id) => {
+    if (!artist) return;
+    if (!artistToUsers.has(artist)) artistToUsers.set(artist, []);
+    if (!artistToUsers.get(artist).includes(id)) artistToUsers.get(artist).push(id);
+  };
+  for (const p of everyone) {
+    for (const artist of p.favorite_artists ?? []) follow(artist, p.id);
+    for (const t of p.favorite_tours ?? []) follow(tourArtist.get(String(typeof t === 'string' ? t : (t && (t.slug || t.name)) || '').toLowerCase().trim()), p.id);
   }
 
   await inBatches([...artistToUsers.keys()], 5, async (artist) => {
@@ -255,17 +269,21 @@ exports.handler = async function () {
       // not a wave of new announcements. Don't alert on it.
       if (!everPolled) return;
 
+      // One alert per artist per run. Each new date is logged so it is never announced twice;
+      // the ones that log cleanly are the ones this run announces.
+      const fresh = [];
       for (const id of newIds) {
         const tmEvent = events.find((e) => e.id === id);
         if (!tmEvent) continue;
-
         if (!DRY_RUN) {
           const { error: logErr } = await supabase
             .from('onsale_alert_log')
             .insert({ event_id: id, alert_type: 'new_tour_date' });
           if (logErr) continue; // already alerted (or a race lost), skip silently
         }
-
+        fresh.push(tmEvent);
+      }
+      if (fresh.length) {
         const targetUsers = artistToUsers.get(artist) ?? [];
         const { data: tokenRows } = await supabase
           .from('push_tokens')
@@ -274,14 +292,13 @@ exports.handler = async function () {
         const tokens = (tokenRows ?? [])
           .map((r) => r.token)
           .filter((t) => t && /^(ExponentPushToken|ExpoPushToken)/.test(t));
-
         await sendPush(
           tokens,
-          `${artist}: new date announced`,
-          eventDoorsLine(tmEvent),
+          fresh.length === 1 ? `${artist}: new date announced` : `${artist}: ${fresh.length} new dates announced`,
+          fresh.length === 1 ? eventDoorsLine(fresh[0]) : 'Open Concerto to see every date and save yours.',
           '/tours',
         );
-        summary.newTourDates += 1;
+        summary.newTourDates += fresh.length;
       }
     } catch (e) {
       summary.errors.push(`artist:${artist}:${String(e).slice(0, 120)}`);

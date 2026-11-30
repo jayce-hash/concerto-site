@@ -145,7 +145,7 @@ def footer_html():
         # Sources, credits and trademark notices live on one page, /credits, linked below. A page that
         # shows Google places keeps a small "Google Maps" label beside them.
         '<div class="ftr-base"><span>© 2026 Concerto LLC</span>'
-        '<span class="ftr-legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Sources And Credits</a>'
+        '<span class="ftr-legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="/refunds">Refunds</a><a href="/credits">Sources And Credits</a>'
         '<a href="https://instagram.com/theconcertoapp" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@theconcertoapp" rel="noopener">TikTok</a><a href="https://www.youtube.com/@theconcertoapp" rel="noopener">YouTube</a></span></div>'
         f'</div></footer>{FOOTER_END}'
     )

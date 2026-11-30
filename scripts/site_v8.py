@@ -212,8 +212,8 @@ def features():
         + '<li class="c-fx-step">' + shot('tour', 'Olivia Rodrigo’s tour page in Concerto with dates to save', True)
         + '<span class="c-fx-num">2</span><h3>Save It</h3><p>Tap your show, or the bookmark on your date, and sign in. Your Night is ready for that show.</p></li>')
     # 3. Plan your night: a few quick questions (or Concerto+ plans it), then the night in order.
-    plan_steps = [('pyn-start', 'Your Night right after saving a show, with three spots open', 'Laid Out When You Save', 'Save a show and your night is already in order: doors, the show and the way home.'),
-                  ('pyn-question', 'An open spot in Your Night, answered in one tap', 'Fill the Open Spots', 'Getting there, dinner, your bag and your ticket. One tap each, or skip. Concerto+ fills them in for you.'),
+    plan_steps = [('pyn-start', 'Your Night right after saving a show, already built', 'Built When You Save', 'Save a show and your night is already in order: the ride, doors, the show and the way home.'),
+                  ('pyn-question', 'Your Night with a button to schedule the ride', 'Lock It In', 'Schedule the ride, reserve a table, add your ticket. One tap hands each one off, and you mark it done.'),
                   ('pyn-night', 'Your Night as a timeline', 'Your Night, in Order', 'Dinner, doors, your seat, the show and the ride home. Tap any stop for its details.')]
     night = ('<div class="c-fx-night" id="your-night"><div class="c-fx-nhead"><span class="c-fx-num">3</span><h3>Fill In Your Night</h3>'
              '<p>Nothing to answer up front. Change anything, anytime.</p></div>'
@@ -226,7 +226,7 @@ def features():
              + f'<ol class="c-fx-steps">{first}</ol>{night}</div></section>')
     # 2. The rest of Concerto: Tours, Venues, Near Me
     more = [
-        ('tours', 'Tours', 'Every Tour, and the Songs', f'{(N_T // 10) * 10}+ tours on the road, each with every upcoming date and the setlist it’s been playing, with the show it came from. Follow a tour, and with Concerto+ you’ll get an alert when new dates and presales are added.',
+        ('tours', 'Tours', 'Every Tour, and the Songs', f'{(N_T // 10) * 10}+ tours on the road, each with every upcoming date and the setlist it’s been playing, with the show it came from. Favorite an artist and you’ll get an alert when they add dates, free.',
          [('tours', 'Tours in Concerto'), ('tour', 'A tour page with dates')], '/tours', 'Browse tours'),
         ('venues', 'Venues', 'Know the Venue Before You Go', f'Guides for {V_COPY} venues worldwide: bag policy, entrances and doors, parking, rideshare, food and drink, re-entry and accessibility, each checked against the venue’s official sources and dated. At Madison Square Garden, Crypto.com Arena, American Airlines Center and Scotiabank Arena, House Map shows every food stand, bar, restroom and entrance by section.',
          [('venues', 'Venues in Concerto'), ('venue', 'The Intuit Dome venue guide with its bag policy open')], '/venues', 'Browse venue guides'),
@@ -247,7 +247,7 @@ def features():
                 + '<h2 class="c-h2">Concerto+ Runs Your Night</h2>'
                 + f'<p class="c-lead">Your Night is free, and you can fill it in yourself. With Concerto+, Concerto does it for you, and on show day Leave Time tells you when to leave. A Show Pass turns it on for one show, through the morning after, for {PLUS_PASS}. Concerto+ covers every show for {PLUS_YEAR} a year, with 30 Concerto AI answers a day.</p></div>'
                 + f'<ul class="c-fx-tools">{tool_cards}</ul>'
-                + '<div class="c-fx-add c-fx-add-dark">' + shot('plus-home', 'Your Night with a Show Pass, and Plan it for me at the top')
+                + '<div class="c-fx-add c-fx-add-dark">' + shot('plus-home', 'Your Night with a Show Pass')
                 + '<div class="c-fx-ptext"><p class="c-eyebrow">Always one tap away</p><h3>Inside Your Night</h3><p>Open your show and each tool is on the page, next to the part of the night it helps with.</p></div></div>'
                 + '<div class="c-actions"><a class="c-link" href="/premium">More about Concerto+</a></div></div></section>')
     return ('<main id="main-content" class="c-page">' + howto + more_sec + plus_sec
@@ -784,7 +784,9 @@ def vp_card(v, info, key):
             uber = f'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]={lat}&dropoff[longitude]={lng}&dropoff[nickname]={quote(v["name"])}'
             lyft = f'https://ride.lyft.com/ridetype?id=lyft&destination[latitude]={lat}&destination[longitude]={lng}'
             tools = f'<div class="vp-tools"><a href="{e(uber)}" target="_blank" rel="noopener">Open Uber</a><a href="{e(lyft)}" target="_blank" rel="noopener">Open Lyft</a></div>'
-    src = [f'Checked {pretty_date(x["verified"])}.' if x.get('verified') else 'Not yet verified.']
+    # Only a section whose text was found on the venue's own page says Checked. The rest say when they were last reviewed.
+    confirmed = x.get('verificationStatus') == 'official_source_confirmed'
+    src = [(f'Checked {pretty_date(x["verified"])}.' if confirmed else f'Last reviewed {pretty_date(x["verified"])}. Confirm with the venue.') if x.get('verified') else 'Not yet verified.']
     if x.get('officialLink'): src.append(f'<a href="{e(x["officialLink"])}" target="_blank" rel="noopener">Official source</a>')
     return (f'<article class="vp-card cx-card" id="{anchor}" data-section="{key}"><header><span class="vp-ri">{icon(SECTION_ICON.get(key, "info"), 19)}</span><h3>{VP_TITLE[key]}</h3></header>'
             f'<div class="cx-card-b"><p>{e(t)}</p>{lists}{tools}<p class="vp-src">{" ".join(src)}</p></div></article>')
@@ -888,7 +890,7 @@ def venue_page(v):
     photo = f'<div class="c-venue-photo vp-photo" data-vphoto data-vname="{e(name)}" data-vcity="{e(v.get("city"))}" data-vlat="{e(lat)}" data-vlng="{e(lng)}"{fb}></div>'
     kind = VENUE_KIND.get(v.get('type'), 'Venue')
     dates = sorted(x.get('verified') for x in info.values() if isinstance(x, dict) and x.get('verified'))
-    checked = f' Checked {pretty_date(dates[-1])} against the venue’s official sources.' if dates else ''
+    checked = f' Last updated {pretty_date(dates[-1])}. Each section shows when it was checked.' if dates else ''
     hero = (f'<header class="vp-hero">{photo}<div class="vp-hero-in"><nav class="vp-crumbs" aria-label="Breadcrumb"><a href="/venues">Venues</a><span>/</span>{area_crumb(v)}</nav>'
             f'<h1>{e(name)}</h1><p class="vp-where">{kind} in {e(place(v))}</p></div>'
             f'<div class="tonight cx-tonight" hidden data-venue-tonight data-name="{e(name)}" data-country="{e(ISO.get(v.get("country"), v.get("country") or ""))}" data-lat="{e(lat)}" data-lng="{e(lng)}"></div></header>')
@@ -1306,9 +1308,9 @@ def home():
         return f'<div class="c-appshots {extra}">{fig}</div>'
     steps = [('home', 'Concerto Home on an iPhone, with the next saved show at the top', 'Find Your Show', 'Search an artist, a venue, or a city. Or open Near Me for what’s on around you.'),
              ('tour', 'A tour page in Concerto with dates to save', 'Save It', 'Tap the bookmark and sign in with Apple.'),
-             ('pyn-night', 'Your Night in Concerto, laid out from dinner to the show', 'Fill In Your Night', 'Your night is laid out when you save. Fill in what you want, or let Concerto+ plan it for you.'),
+             ('pyn-night', 'Your Night in Concerto, laid out from dinner to the show', 'Your Night, Already Built', 'Your night is built when you save. Lock in the ride and dinner, or change anything.'),
              ('after-show', 'A past show kept in Reprise inside Concerto, with a card to share', 'After The Show', 'Every show you go to is kept in Reprise, with a card of your photos, the setlist and your seat to share.'),
-             ('plus-home', 'Your Night with a Show Pass and Plan it for me at the top', 'Add Concerto+', 'Concerto plans the night for you, checks your bag, and gets you out.')]
+             ('plus-home', 'Your Night with a Show Pass', 'Add Concerto+', 'Concerto plans the night for you, checks your bag, and gets you out.')]
     four_free = [('Your Night', 'Save a show and everything for that night is on one page: the bag rule, directions, parking, rideshare, the setlist and places nearby.', '/features#your-night', 'How Your Night works'),
                  ('Venues', e(f'Guides for {V_COPY} venues worldwide, checked against each venue’s official sources and dated. At four arenas, House Map shows every stand, restroom and entrance.'), '/venues', 'Browse venue guides'),
                  ('Tours', e(f'Dates and the setlist for {N_T} tours, so you know the songs before the lights go down.'), '/tours', 'Browse tours and setlists'),
@@ -1367,7 +1369,7 @@ def four(cols):
 
 def your_night():
     h = hero('Your Night', 'Your whole show,<br>on one page.',
-             'Save a show and your night is laid out in order. Fill in what you want, or let Concerto+ plan it for you. Each stop opens its details.',
+             'Save a show and your night is built in order. Lock in the ride and dinner, or change anything. Each stop opens its details.',
              store_button('website-your-night', tone='white') + '<a class="c-link" href="#tabs">See a night</a>',
              ['Free in Concerto', 'Laid out when you save', 'Dinner to the ride home, in order'], 'navy')
     setup = rows([('Your ticket', 'A screenshot fills in your seat. Or type it.', ''),
@@ -1389,7 +1391,7 @@ def your_night():
                   '<p class="c-body">Every Your Night page has its own question bar. Concerto AI already knows the venue and the artist, so “Can I bring a portable charger?” gets an answer for your show, from the venue’s own rules.</p>', narrow=True)
     free = ['Your Night for every show you save', 'Restaurants, hotels, and things to do near the venue', 'The setlist, weather, directions, parking, and rideshare',
             'Your bag, checked against the venue’s rule', 'Show-day alerts, a notice if your show changes, and concerts near you each Friday', 'Reprise, with every show you’ve been to', '3 Concerto AI answers a day']
-    paid = ['Plan it for me', 'Leave Time: when to leave, from the trip right now', 'Bag Check', 'Exit Plan', '30 Concerto AI answers a day', 'More alerts: your Exit Plan, new dates, and presales']
+    paid = ['Plan it for me', 'Leave Time: when to leave, from the trip right now', 'Bag Check', 'Exit Plan', '30 Concerto AI answers a day', 'More alerts: your Exit Plan and presale timing']
     cols = ('<div class="c-compare"><div><h3>Free</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in free) + '</ul></div><div class="c-compare-plus"><h3>Concerto+</h3><ul>'
             + ''.join(f'<li>{e(x)}</li>' for x in paid) + f'</ul><p class="c-body">{e(PLUS_PRICE_LINE)}</p><a class="c-link" href="/premium">About Concerto+</a></div></div>')
     return ('<main id="main-content" class="c-page">' + h + section('cream', 'Your night, laid out', 'A few open spots, one tap each.', setup) + tabs_sec + memory + ask
@@ -1407,7 +1409,7 @@ def premium():
                   ('At the door: Bag Check', 'Take a photo of your bag and Concerto checks it against the venue’s published policy. It shows the rule it used, and the venue still makes the final call.', ''),
                   ('The end of the night: Exit Plan', 'An alert about ten minutes before the last song, with your way out and where to meet your ride or find your car. Where a venue publishes its pickup spot, exits and lots, Concerto uses them.', ''),
                   ('Anytime: More Concerto AI', '30 answers a day instead of 3, for every question about your show.', ''),
-                  ('Anytime: More alerts', 'New dates and presales for the artists you follow. The show-day alert, Time to Head Out, the Reprise reminder, and This Weekend stay free.', '')])
+                  ('Anytime: More alerts', 'Presale timing for the shows you saved, and your Exit Plan alert. The show-day alert, Time to Head Out, new dates for your favorite artists, the Reprise reminder, and This Weekend stay free.', '')])
     def pshot(k, alt):
         return f'<img class="c-fx-shot" src="{fx_src(k)}" width="{FX_W}" height="{FX_H}" alt="{e(alt)}" loading="lazy">'
     where = ('<section class="c-section c-navy c-fx-plusband" data-reveal><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Where it lives')
@@ -1724,6 +1726,41 @@ def credits_page():
             + app_doc('contact', 'Questions', P('For a correction or a rights question, write to <a href="mailto:support@concertocity.com">support@concertocity.com</a>.'))
             + '</main>')
 
+BUSINESS_ADDR = 'Concerto LLC, 5473 Blair Rd Ste 100, Dallas, TX 75231'
+
+def cookies_page():
+    """/cookies: what the website stores in a browser, and the one choice a visitor has."""
+    P = lambda *x: list(x)
+    return ('<main id="main-content" class="c-page">'
+            + hero('Legal', 'Cookie Policy.', 'What the Concerto website stores in your browser, and how to change your choice.', '', ['Effective November 30, 2026'], 'cream', 'c-hero-doc')
+            + app_doc('choice', 'Your Choice', P('The first time you visit, Concerto asks whether it may use analytics cookies. Nothing is set for analytics until you choose Accept. If you choose Decline, the website works the same.',
+                '<button type="button" class="c-link c-cookie-change" data-cookie-settings>Change My Cookie Choice</button>'))
+            + app_doc('analytics', 'Analytics Cookies', P('If you accept, Google Analytics sets cookies named _ga and _ga_GBM2Z91QJX. They last up to two years and tell Concerto which pages are visited and roughly where visitors come from. Concerto does not use them for advertising.'))
+            + app_doc('needed', 'What Is Stored Without Asking', P('Your cookie choice is saved in your browser so you are not asked on every page.',
+                'If you sign in on the website, your sign-in is kept in your browser so you stay signed in.',
+                'The website also counts page views and taps on app download buttons with a random ID kept in your browser. It is not a cookie, and it is not tied to your name, account or location.'))
+            + app_doc('others', 'Other Websites', P('Links to Ticketmaster, Apple, Google Play, Spotify, Uber, Lyft and hotel search through Stay22 open those companies’ own websites, which set their own cookies under their own policies.',
+                'Fonts are loaded from Google Fonts, which receives your IP address to deliver them and does not set cookies.'))
+            + app_doc('apps', 'The Apps', P('The Concerto, Medley and Reprise apps do not use cookies. What they collect is described in the <a href="/privacy">Privacy Policy</a>.'))
+            + app_doc('contact', 'Questions', P(f'Write to <a href="mailto:support@concertocity.com">support@concertocity.com</a>, or by mail to {BUSINESS_ADDR}.'))
+            + '</main>')
+
+def refunds_page():
+    """/refunds: who refunds what, in one place. It restates the Terms; it does not add to them."""
+    P = lambda *x: list(x)
+    return ('<main id="main-content" class="c-page">'
+            + hero('Legal', 'Refund Policy.', 'Who to ask for a refund, and what to expect.', '', ['Effective November 30, 2026'], 'cream', 'c-hero-doc')
+            + app_doc('free', 'What Is Free', P('Concerto, Medley and Reprise are free to download and use. Venue guides, tours, setlists, Your Night, and albums and cards in Reprise cost nothing.'))
+            + app_doc('apps', 'Paid Features In The Apps', P('These are bought inside the apps and billed by the app store you bought through, not by Concerto. The store decides refunds under its own rules, and Concerto cannot issue or deny one.',
+                'On iPhone, request a refund from Apple at <a href="https://reportaproblem.apple.com" rel="noopener" target="_blank">reportaproblem.apple.com</a>. On Android, request one from Google Play in your order history.',
+                'If something you paid for did not work, write to <a href="mailto:support@concertocity.com">support@concertocity.com</a> first. Most problems can be fixed the same day.'))
+            + app_doc('cancel', 'Cancelling Concerto+', P('Concerto+ renews each year until you cancel. Cancel in your app store’s subscription settings. Cancelling stops the next renewal, and you keep Concerto+ until the end of the year you paid for.'))
+            + app_doc('partners', 'Concerto Partners', P('Partner listings are billed on this website through Stripe. A Partner can cancel at any time from the link in its receipt or by writing to <a href="mailto:partners@concertocity.com">partners@concertocity.com</a>. The listing stays up through the period already paid for.',
+                'Payments for a period that has started are not refunded, except where the <a href="/terms">Terms of Service</a> or the law say otherwise. If Concerto removes a listing, the unused part of that period is refunded.'))
+            + app_doc('tickets', 'Tickets And Hotels', P('Concerto does not sell tickets or hotel rooms. A ticket or booking made through a link on Concerto is bought from that seller, and its refund rules apply.'))
+            + app_doc('contact', 'Questions', P(f'Write to <a href="mailto:support@concertocity.com">support@concertocity.com</a>, or by mail to {BUSINESS_ADDR}.'))
+            + '</main>')
+
 def download_page():
     """/download: phones go straight to their store (js/public-v6.js); everyone else gets the QR code and both badges."""
     actions = (f'<div class="c-close-row c-dl-row">{store_button("website-download")}'
@@ -2009,6 +2046,10 @@ def build():
     rewrite('download.html', download_page())
     ensure_page('reprise.html', 'Reprise by Concerto | Relive Your Shows and Trips', 'Reprise turns the photos from a concert or a trip into an album, a card to share, or photos for your own website. From the creator of Concerto.', '/reprise')
     rewrite('reprise.html', reprise_page())
+    ensure_page('cookies.html', 'Cookie Policy | Concerto', 'What the Concerto website stores in your browser, which cookies are optional, and how to change your choice.', '/cookies')
+    rewrite('cookies.html', cookies_page())
+    ensure_page('refunds.html', 'Refund Policy | Concerto', 'How refunds work for Concerto+, the Show Pass, the Album Pass and Concerto Partners, and who to ask.', '/refunds')
+    rewrite('refunds.html', refunds_page())
     ensure_page('credits.html', 'Sources And Credits | Concerto', 'Where Concerto’s venue guides, tour dates, setlists, places and photos come from, with trademark notices, on one page.', '/credits')
     rewrite('credits.html', credits_page())
 
