@@ -22082,12 +22082,14 @@
     "lat": 51.503,
     "lng": 0.0032,
     "bagPolicy": {
-      "summary": "One bag per person, A4 size or smaller (or a standard handbag), is allowed into the arena. Backpacks are not permitted.",
+      "note": "Bag drop is just outside the main entrance at £10 per bag and closes one hour after the show. American Express cardholders get free bag drop via the Amex lane. Tote bags bought at The O2's official merchandise stands are allowed, and are searched.",
       "allowed": [
         "One bag up to A4 size",
         "Standard handbags",
         "Tote bags bought at official arena merchandise outlets (searched)"
       ],
+      "summary": "One bag per person, A4 size or smaller (or a standard handbag), is allowed into the arena. Backpacks are not permitted.",
+      "verified": "2026-12-01",
       "prohibited": [
         "Backpacks",
         "Travel cases",
@@ -22095,9 +22097,7 @@
         "Camera bags",
         "Large tote bags"
       ],
-      "note": "Bag drop is just outside the main entrance at £10 per bag and closes one hour after the show. American Express cardholders get free bag drop via the Amex lane.",
       "officialLink": "https://www.theo2.co.uk/visit-us/bag-policy",
-      "verified": "2026-12-01",
       "verificationStatus": "official_source_confirmed"
     },
     "parking": {
