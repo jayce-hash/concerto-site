@@ -135,7 +135,7 @@ def guide_index():
     topics = [('Bag policies', '/bags', 'Venue by venue'), ('Parking', '/parking', 'Lots, garages, and routes'), ('Rideshare', '/rideshare', 'Drop-off and pickup'),
               ('Food and drink', '/concessions', 'What is inside'), ('Setlists', '/setlists', f'{N_S} tours'), ('Near me', '/near-me', 'Shows this week')]
     pcol = ''.join(f'<li><a href="{h}">{e(l)}</a><span>{e(d)}</span></li>' for l, h, d in topics)
-    return (f'<section class="c-section c-cream" data-reveal><div class="c-wrap">{eyebrow("The guide")}<h2 class="c-h2">Start with where you are going.</h2>'
+    return (f'<section class="c-section c-cream" data-reveal><div class="c-wrap">{eyebrow("The guide")}<h2 class="c-h2">Find Your Next Experience</h2>'
             f'<div class="c-index"><div><h3>Venues</h3><ul>{vcol}</ul><a class="c-more" href="/venues">All {V_COPY} venues</a></div>'
             f'<div><h3>Tours</h3><ul>{tcol}</ul><a class="c-more" href="/tours">All {N_T} tours</a></div>'
             f'<div><h3>Topics</h3><ul>{pcol}</ul><a class="c-more" href="/search">Search the guide</a></div></div></div></section>')
@@ -1224,7 +1224,7 @@ def tour_page(t):
             + tour_dates_shell(t)
             + f'<section class="cx-sec"><div class="cx-wrap cx-stack">{"".join(panels)}</div></section>'
             + (f'<section class="cx-sec" id="more"><div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2">Also on the road</h2></div><div class="cx-tiles">{more_html}</div></div></section>' if more else '')
-            + close('Going to this tour?', 'website-tour', close_fine) + '</main>')
+            + close('Going To This Tour?', 'website-tour', close_fine) + '</main>')
 
 def setlist_page(slug, s):
     t = next((x for x in TOURS if x['tourId'] == slug), None)
@@ -1369,7 +1369,7 @@ def home():
               ('Show Pass', f'{PLUS_PASS} once', 'Everything in Concerto+ for one show. It also opens that show’s album in Reprise.', '/premium', 'How a Show Pass works'),
               ('Album Pass', f'{PLUS_PASS} once', 'Everything in Reprise+ for one album. For a show, it also counts as that show’s Show Pass.', '/reprise', 'How an Album Pass works')]
     plus = ('<section class="c-section c-navy" id="memberships" data-reveal><div class="c-wrap"><div class="c-row-head">' + eyebrow('Memberships and passes')
-            + '<h2 class="c-h2">Free To Use.<br>More If You Want It.</h2>'
+            + '<h2 class="c-h2">A Little More<br>Peace Of Mind.</h2>'
             '<p class="c-body">Venue guides, setlists, Your Night, Medley, and albums and cards in Reprise are free, always. One membership covers Concerto and Reprise.</p></div>'
             '<div class="c-passes">' + ''.join(f'<div class="c-pass"><h3>{e(t)}</h3><p class="c-pass-price">{e(pr)}</p><p>{e(d)}</p><a class="c-link" href="{href}">{e(label)}</a></div>' for t, pr, d, href, label in passes)
             + '</div></div></section>')
@@ -1625,9 +1625,9 @@ def partners_hub():
     """Concerto Partners: a restaurant or hotel leads the Nearby row for its venue in the app,
     leads the same row on the venue page online, and is suggested first by Concerto AI and when Concerto plans a fan’s night.
     An optional Perk adds a gold star; tapping it shows the offer. Venues by conversation."""
-    h = hero('Concerto Partners', 'Reach concert fans<br>near your venue.',
-             'When fans save a show, Concerto shows them restaurants, hotels, and things to do near the venue. Partners come first.',
-             '<a class="c-btn c-btn-navy" href="/partners/restaurants#join">For restaurants</a><a class="c-btn c-btn-line" href="/partners/hotels#join">For hotels</a>',
+    h = hero('Concerto Partners', 'Welcome Concertgoers<br>To Your Business.',
+             'Connect with guests as they plan the evening around their concert. When fans save a show, Concerto shows them restaurants, hotels, and things to do near the venue, and paid partners are listed first.',
+             '<a class="c-btn c-btn-navy" href="/partners/restaurants#join">For Restaurants</a><a class="c-btn c-btn-line" href="/partners/hotels#join">For Hotels</a>',
              ['Restaurants $99 a month', 'Hotels $299 a month', 'Live in minutes'], 'gold')
     why = partners_why('restaurants and hotels')
     what = section('white', 'What you get', 'First in the row<br>for your venue.', rows([
@@ -2112,7 +2112,7 @@ def build():
     _n = (ROOT / 'night.html').read_text()
     (ROOT / 'night.html').write_text(_n.replace('index,follow,max-image-preview:large', 'noindex,follow'))
     rewrite('night.html', night_page())
-    rewrite('404.html', simple('Error 404', 'This page left<br>before the encore.', f'The page you are looking for does not exist or has moved. Everything else is still here, including guides for {V_COPY} venues worldwide.', '<a class="c-btn c-btn-navy" href="/">Back to Concerto</a><a class="c-link" href="/venues">Venue guides</a><a class="c-link" href="/search">Search</a>'))
+    rewrite('404.html', simple('Error 404', 'We Couldn’t Find<br>That Page', f'The page you are looking for does not exist or has moved. Everything else is still here, including guides for {V_COPY} venues worldwide.', '<a class="c-btn c-btn-navy" href="/">Return Home</a><a class="c-link" href="/venues">Venue Guides</a><a class="c-link" href="/search">Search</a>'))
     print(f'V8.1 site written: {N_V} venues, {N_T} tours, {len(LIVE)} setlists, and every company, partner, support, and legal page')
 
 
