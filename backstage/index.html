@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Concerto Backstage</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/backstage/backstage.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#home"><span class="brand-c">Concerto</span><span class="brand-b">Backstage</span></a>
+  <nav class="nav" aria-label="Backstage" data-nav hidden>
+    <a href="#home">Home</a>
+    <a href="#venues">Venues</a>
+    <a href="#tours">Tours</a>
+    <a href="#setlists">Setlists</a>
+    <a href="#changes">Changes <span class="count" data-count hidden></span></a>
+  </nav>
+  <div class="who" data-who hidden><span data-who-name></span><button type="button" class="link" data-signout>Sign Out</button></div>
+</header>
+<main id="main" tabindex="-1">
+  <section class="gate" data-gate>
+    <h1>Concerto Backstage</h1>
+    <p class="lead">The venue, tour and setlist data behind concertocity.com and the Concerto apps.</p>
+    <form class="card signin" data-signin>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@concertocity.com">
+      <button class="btn" type="submit">Email Me A Sign-In Link</button>
+      <p class="status" data-signin-status role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <div data-view hidden></div>
+</main>
+<div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/backstage/backstage.js" defer></script>
+</body>
+</html>

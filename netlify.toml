@@ -21,6 +21,13 @@
   # value in that file and failed every deploy. The private key itself is still scanned.
   SECRETS_SCAN_OMIT_KEYS = "GOOGLE_MAPS_API_KEY,GOOGLE_MAPS_BROWSER_KEY,SUPABASE_URL,APPLE_MAPS_TEAM_ID,APPLE_MAPS_KEY_ID"
 
+# Concerto Backstage has its own address. The page and its files live in /backstage/.
+[[redirects]]
+  from = "https://backstage.concertocity.com/"
+  to = "/backstage/index.html"
+  status = 200
+  force = true
+
 # City guide SPA retired. Venue pages carry the guide now.
 # NOTE: _redirects is authoritative and has a per-slug cityguide map;
 # these are kept only as a mirror of the fallback behaviour.
