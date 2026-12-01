@@ -1294,7 +1294,7 @@ def ask_bar(home=False):
 
 def home():
     h = hero('From the Concert to the City', 'Your Concert Companion.',
-             f'Concerto plans everything around a concert you already have tickets for: the venue’s rules, the setlist, dinner nearby, and the way home. Free, with guides for {V_COPY} venues worldwide.',
+             f'Find your show, know what to expect, and make the whole evening yours. Free, with guides for {V_COPY} venues worldwide.',
              ask_bar(home=True) + store_button('website-home') + '<a class="c-link" href="#how">How It Works</a>',
              [f'{V_COPY} venue guides', f'{N_T} tours', f'{N_S} setlists', 'Free on iPhone and Android'], 'cream', 'c-hero-home')
     # The homepage walks through all three apps the same way: a row of phones, a line under each,
@@ -1368,8 +1368,8 @@ def four(cols):
     return f'<div class="c-four">{out}</div>'
 
 def your_night():
-    h = hero('Your Night', 'Your whole show,<br>on one page.',
-             'Save a show and your night is built in order. Lock in the ride and dinner, or change anything. Each stop opens its details.',
+    h = hero('Your Night', 'Your Night,<br>Thoughtfully Planned.',
+             'Save a show and bring the evening together, from dinner and getting there to the music and your way home. It is a suggested plan you can make your own. Reservations and rides are yours to confirm.',
              store_button('website-your-night', tone='white') + '<a class="c-link" href="#tabs">See a night</a>',
              ['Free in Concerto', 'Built when you save', 'Dinner to the ride home, in order'], 'navy')
     setup = rows([('Your ticket', 'A screenshot fills in your seat. Or type it.', ''),
@@ -1398,8 +1398,8 @@ def your_night():
             + section('cream', 'What it costs', 'Your Night is free.', cols) + close('Save your next show.', 'website-your-night') + '</main>')
 
 def premium():
-    h = hero('Concerto+', 'Concerto Runs<br>Your Night.',
-             'Your Night is free, and it is built for every show you save. Concerto+ keeps it live on show day: it tells you when to leave, checks your bag against the venue’s rule, gets you out at the end, and re-plans the evening in one tap. A Show Pass turns it on for one show.',
+    h = hero('Concerto+', 'A Little More<br>Peace Of Mind.',
+             'Concerto+ brings additional planning and concert-day guidance to Your Night. Your Night stays free for every show you save. Concerto+ adds four tools for the day itself: Leave Time, Bag Check, Exit Plan and Re-plan My Night. A Show Pass turns them on for one show.',
              store_button('website-premium') + '<a class="c-link" href="#pricing">See pricing</a>',
              [f'{PLUS_PASS} Show Pass for one show', f'{PLUS_YEAR} a year for every show', 'Billed through the App Store'], 'gold')
     compare = rows([('Free', 'Your night is built when you save a show: the ride, dinner near the doors, doors, your seat, the show and the way home. You lock in each part, choose your alerts, and Concerto tells you if the show changes.', ''),
