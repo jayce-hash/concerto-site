@@ -3124,3 +3124,7 @@ h1,h2{font-weight:700}
    gold (5.5:1 on snow, 4.8:1 on sand). Inside dark sections it goes back to the brand gold. */
 :root{--gold-text:#7D6219}
 .c-navy,.c-close,.site-footer,.c-numbers,.c-proof,.c-dark{--gold-text:var(--gold-2,#E5C365)}
+
+/* Home: the App Store badge sits above the "See Medley" / "See Reprise" link in each sister-app row. */
+.v8 .c-row-store{flex-direction:column;align-items:center;gap:14px}
+.v8 .c-row-store .c-store{margin-right:0}

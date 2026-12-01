@@ -215,8 +215,8 @@ def features():
     plan_steps = [('pyn-start', 'Your Night right after saving a show, already built', 'Built When You Save', 'Save a show and your night is already in order: the ride, doors, the show and the way home.'),
                   ('pyn-question', 'Your Night with a button to schedule the ride', 'Lock It In', 'Schedule the ride, reserve a table, add your ticket. One tap hands each one off, and you mark it done.'),
                   ('pyn-night', 'Your Night as a timeline', 'Your Night, in Order', 'Dinner, doors, your seat, the show and the ride home. Tap any stop for its details.')]
-    night = ('<div class="c-fx-night" id="your-night"><div class="c-fx-nhead"><span class="c-fx-num">3</span><h3>Fill In Your Night</h3>'
-             '<p>Nothing to answer up front. Change anything, anytime.</p></div>'
+    night = ('<div class="c-fx-night" id="your-night"><div class="c-fx-nhead"><span class="c-fx-num">3</span><h3>Your Night, Already Built</h3>'
+             '<p>Nothing to answer up front. Lock in each part when you are ready.</p></div>'
              '<ol class="c-fx-steps c-fx-steps-3">' + ''.join(f'<li class="c-fx-step">{shot(k, a)}<h3>{e(t)}</h3><p>{e(d)}</p></li>' for k, a, t, d in plan_steps) + '</ol>'
              '</div>')
     howto = ('<section class="c-section c-cream c-fx-top"><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Features')
@@ -1295,7 +1295,7 @@ def ask_bar(home=False):
 def home():
     h = hero('From the Concert to the City', 'Your Concert Companion.',
              f'Concerto plans everything around a concert you already have tickets for: the venue’s rules, the setlist, dinner nearby, and the way home. Free, with guides for {V_COPY} venues worldwide.',
-             ask_bar(home=True) + store_button('website-home') + '<a class="c-link" href="#how">How it works</a>',
+             ask_bar(home=True) + store_button('website-home') + '<a class="c-link" href="#how">How It Works</a>',
              [f'{V_COPY} venue guides', f'{N_T} tours', f'{N_S} setlists', 'Free on iPhone and Android'], 'cream', 'c-hero-home')
     # The homepage walks through all three apps the same way: a row of phones, a line under each,
     # and a link to the page that goes deeper. The five Concerto steps are the same five as the
@@ -1311,7 +1311,7 @@ def home():
              ('pyn-night', 'Your Night in Concerto, laid out from dinner to the show', 'Your Night, Already Built', 'Your night is built when you save. Lock in the ride and dinner, or change anything.'),
              ('after-show', 'A past show kept in Reprise inside Concerto, with a card to share', 'After The Show', 'Every show you go to is kept in Reprise, with a card of your photos, the setlist and your seat to share.'),
              ('plus-home', 'Your Night with a Show Pass', 'Add Concerto+', 'Concerto tells you when to leave, checks your bag, and gets you out.')]
-    four_free = [('Your Night', 'Save a show and everything for that night is on one page: the bag rule, directions, parking, rideshare, the setlist and places nearby.', '/features#your-night', 'How Your Night works'),
+    four_free = [('Your Night', 'Save a show and your night is built on one page: the ride, dinner near the doors, the bag rule, your seat, the setlist and the way home. Lock in each part, and choose which alerts you get.', '/features#your-night', 'How Your Night works'),
                  ('Venues', e(f'Guides for {V_COPY} venues worldwide, checked against each venue’s official sources and dated. At four arenas, House Map shows every stand, restroom and entrance.'), '/venues', 'Browse venue guides'),
                  ('Tours', e(f'Dates and the setlist for {N_T} tours, so you know the songs before the lights go down.'), '/tours', 'Browse tours and setlists'),
                  ('Near Me', 'The concerts around you, night by night, with a guide to every venue.', '/near-me', 'See concerts near you')]
@@ -1326,7 +1326,7 @@ def home():
                 + f'<img class="c-applogo" src="/img/apps/{app}-wordmark.png" width="740" height="220" alt="{name}">' + eyebrow('By Concerto')
                 + f'<h2 class="c-h2">{title}</h2><p class="c-body">{lead}</p></div>'
                 + phones([(i + 1, f'/img/apps/{app}-{k}.webp', alt, t, d) for i, (k, alt, t, d) in enumerate(shots)])
-                + f'<div class="c-actions c-row-actions"><a class="c-link" href="/{app}">{label}</a></div></div></section>')
+                + f'<div class="c-actions c-row-actions c-row-store">{app_store_slot(app, name)}<a class="c-link" href="/{app}">{label}</a></div></div></section>')
     medley = sister_row('medley', 'Medley', 'cream', 'How Medley Works.', 'The quick way to see what an artist is playing on tour. Free.', [
         ('home', 'The Medley home screen with setlists for saved shows', 'Find A Setlist', 'Search an artist, a tour or a song. The shows you saved in Concerto are at the top.'),
         ('setlist', 'A setlist in Medley with a Save To Apple Music button', 'Open It', 'Every song in order. Tap a song to open it in Apple Music or Spotify, or save the whole setlist as an Apple Music playlist.'),
@@ -1371,7 +1371,7 @@ def your_night():
     h = hero('Your Night', 'Your whole show,<br>on one page.',
              'Save a show and your night is built in order. Lock in the ride and dinner, or change anything. Each stop opens its details.',
              store_button('website-your-night', tone='white') + '<a class="c-link" href="#tabs">See a night</a>',
-             ['Free in Concerto', 'Laid out when you save', 'Dinner to the ride home, in order'], 'navy')
+             ['Free in Concerto', 'Built when you save', 'Dinner to the ride home, in order'], 'navy')
     setup = rows([('Your ticket', 'A screenshot fills in your seat. Or type it.', ''),
                   ('Getting there', 'Driving, rideshare, transit, or walking, with the venue’s own pickup spot or garages.', ''),
                   ('Dinner, your bag, the way home', 'Pick a place nearby or add your own, with a time if you have a reservation. Check your bag against the rule, and say how you’re heading home. Skip anything.', '')])
@@ -1394,7 +1394,7 @@ def your_night():
     paid = ['Leave Time: when to leave, from the trip right now', 'Exit Plan', 'Bag Check', 'Re-plan My Night', '30 Concerto AI answers a day', 'More alerts: your Exit Plan and presale timing']
     cols = ('<div class="c-compare"><div><h3>Free</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in free) + '</ul></div><div class="c-compare-plus"><h3>Concerto+</h3><ul>'
             + ''.join(f'<li>{e(x)}</li>' for x in paid) + f'</ul><p class="c-body">{e(PLUS_PRICE_LINE)}</p><a class="c-link" href="/premium">About Concerto+</a></div></div>')
-    return ('<main id="main-content" class="c-page">' + h + section('cream', 'Your night, laid out', 'A few open spots, one tap each.', setup) + tabs_sec + memory + ask
+    return ('<main id="main-content" class="c-page">' + h + section('cream', 'Your night, already built', 'Change anything in one tap.', setup) + tabs_sec + memory + ask
             + section('cream', 'What it costs', 'Your Night is free.', cols) + close('Save your next show.', 'website-your-night') + '</main>')
 
 def premium():
@@ -1402,8 +1402,8 @@ def premium():
              'Your Night is free, and it is built for every show you save. Concerto+ keeps it live on show day: it tells you when to leave, checks your bag against the venue’s rule, gets you out at the end, and re-plans the evening in one tap. A Show Pass turns it on for one show.',
              store_button('website-premium') + '<a class="c-link" href="#pricing">See pricing</a>',
              [f'{PLUS_PASS} Show Pass for one show', f'{PLUS_YEAR} a year for every show', 'Billed through the App Store'], 'gold')
-    compare = rows([('Free', 'You fill in your night: how you’re getting there, dinner, your bag and your ticket. Concerto lays it out in order, alerts you on show day, and tells you if the show changes.', ''),
-                    ('Concerto+', 'Concerto picks how you get there and where you eat, with a reason for each pick. On show day it tells you when to leave, from how long the trip is right then. It checks your bag from a photo, and alerts you before the last song with your way out.', '')])
+    compare = rows([('Free', 'Your night is built when you save a show: the ride, dinner near the doors, doors, your seat, the show and the way home. You lock in each part, choose your alerts, and Concerto tells you if the show changes.', ''),
+                    ('Concerto+', 'On show day Concerto tells you when to leave, from how long the trip is right then. It checks your bag from a photo, and alerts you before the last song with your way out. It can also re-pick how you get there and where you eat, with a reason for each pick.', '')])
     feats = rows([('Before the show: Re-plan My Night', 'Concerto re-picks how to get there and where to eat near the venue, gives a reason for each pick, and lays out the night in order around the venue’s doors. Swap any pick.', ''),
                   ('Leaving: Leave Time', 'On show day, Concerto checks how long the trip is from where you are to your dinner stop or the venue, and tells you when to leave. It checks again while Your Night is open, and alerts you ten minutes before. It needs your location, which is used for the trip and not saved.', ''),
                   ('At the door: Bag Check', 'Take a photo of your bag and Concerto checks it against the venue’s published policy. It shows the rule it used, and the venue still makes the final call.', ''),
