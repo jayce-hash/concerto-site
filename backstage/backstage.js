@@ -76,7 +76,7 @@
       + '<div class="grid2">'
       + '<div class="card"><h2>Policies, Weakest First</h2><p class="hint">Share of venues where each policy is checked.</p><div class="bars">' + bars.map(function (b) { return '<div class="bar-row"><span>' + esc(b.t) + '</span><span class="track"><i class="' + (b.p < 50 ? 'low' : '') + '" style="width:' + b.p + '%"></i></span><b>' + b.p + '%</b></div>'; }).join('') + '</div></div>'
       + '<div class="stack"><div class="card"><h2>Waiting To Publish</h2>' + (open.length ? '<ul class="list">' + open.slice(0, 5).map(changeRow).join('') + '</ul><p class="hint"><a href="#changes">Open Changes to publish</a></p>' : '<p class="empty">Nothing is waiting. Edits you save show up here.</p>') + '</div>'
-      + '<div class="card"><h2>Recently Published</h2>' + (S.published.length ? '<ul class="list">' + S.published.slice(0, 4).map(function (c) { return '<li><span class="grow"><span class="name">' + esc(label(c)) + '</span><span class="sub">' + esc(c.created_by || '') + ' · ' + esc(new Date(c.published_at).toLocaleString()) + '</span></span><span class="pill good">Live</span></li>'; }).join('') + '</ul>' : '<p class="empty">Nothing has been published from Backstage yet.</p>') + '</div></div>'
+      + '<div class="card"><h2>Recent Updates</h2><p class="sub" style="margin:2px 0 8px">Everything that changed on the site and in the apps. <a href="#changes">See all</a></p>' + updatesList(5) + '</div></div>'
       + '<div class="card"><h2>Big Venues With Gaps</h2>' + (thin.length ? '<ul class="list">' + thin.map(venueRow).join('') + '</ul>' : '<p class="empty">Every arena, stadium and amphitheater is fully checked.</p>') + '</div>'
       + '<div class="card"><h2>Tours Without A Setlist</h2><p class="hint">' + noSet.length + ' of ' + S.tours.length + ' tours.</p><ul class="list">' + noSet.slice(0, 6).map(function (t) { return '<li><a class="rowlink" href="#setlist/' + esc(t.tourId) + '">' + mono(t.artist, 'tour') + '<span class="grow"><span class="name">' + esc(t.artist) + '</span><span class="sub">' + esc(t.tourName) + '</span></span><span class="pill warn">Add Setlist</span></a></li>'; }).join('') + '</ul></div>'
       + '</div></div>';
@@ -299,7 +299,7 @@
     view.innerHTML = head('Changes', 'Publish puts every ready edit on the site and in the apps, usually within five minutes.', '<button type="button" class="btn" data-publish' + (ready.length && can && !busy ? '' : ' disabled') + '>' + (busy ? 'Publishing' : 'Publish ' + (ready.length || '') + (ready.length === 1 ? ' Change' : ' Changes')) + '</button>')
       + (!can ? '<p class="card status bad" style="margin-bottom:16px">Publishing is not switched on yet. Add BACKSTAGE_GITHUB_TOKEN in Netlify, then redeploy. Edits you save are kept until then.</p>' : !ready.length && !busy ? '<p class="hint" style="margin-bottom:16px">Publish is off because nothing is waiting. Save an edit first.</p>' : '')
       + '<div class="stack"><div class="card"><h2>Waiting</h2>' + (S.pending.length ? '<ul class="list">' + S.pending.map(changeRow).join('') + '</ul>' : '<p class="empty">Nothing is waiting. Open a venue, tour or setlist and save a change.</p>') + '</div>'
-      + '<div class="card"><h2>Published</h2>' + (S.published.length ? '<ul class="list">' + S.published.map(function (c) { return '<li><span class="grow"><span class="name">' + esc(label(c)) + '</span><span class="sub">' + esc(c.created_by || '') + ' · ' + esc(new Date(c.published_at).toLocaleString()) + (c.note ? ' · ' + esc(c.note) : '') + '</span></span>' + (c.commit_sha ? '<a class="pill" href="https://github.com/' + REPO + '/commit/' + esc(c.commit_sha) + '" target="_blank" rel="noopener">See The Change</a>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="empty">Nothing has been published from Backstage yet.</p>') + '</div></div>';
+      + '<div class="card"><h2>Published</h2>' + (S.published.length ? '<ul class="list">' + S.published.map(function (c) { return '<li><span class="grow"><span class="name">' + esc(label(c)) + '</span><span class="sub">' + esc(c.created_by || '') + ' · ' + esc(new Date(c.published_at).toLocaleString()) + (c.note ? ' · ' + esc(c.note) : '') + '</span></span>' + (c.commit_sha ? '<a class="pill" href="https://github.com/' + REPO + '/commit/' + esc(c.commit_sha) + '" target="_blank" rel="noopener">See The Change</a>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="empty">Nothing has been published from Backstage yet.</p>') + '</div>' + '<div class="card"><h2>All Recent Updates</h2><p class="sub" style="margin:2px 0 8px">Includes direct updates that did not go through Publish.</p>' + updatesList(60) + '</div></div>';
     clearTimeout(poll);
     if (busy) poll = setTimeout(function () { refreshChanges().then(function () { if (location.hash.indexOf('#changes') === 0) { var still = S.pending.some(function (c) { return c.status === 'publishing'; }); if (!still) { toast(S.pending.some(function (c) { return c.status === 'failed'; }) ? 'Publishing failed. Nothing changed on the site.' : 'Published. The site and apps update in a few minutes.', S.pending.some(function (c) { return c.status === 'failed'; })); loadData().then(route); } else changes(); } }); }, 5000);
   }
@@ -319,6 +319,29 @@
   });
 
   // ---------- Loading and routing ----------
+  // Every data change that reached the site, whoever made it: edits published here, and
+  // direct updates (Claude's research runs). Read from the site's public change history.
+  function loadUpdates() {
+    return fetch('https://api.github.com/repos/' + REPO + '/commits?per_page=60', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        S.updates = (rows || []).map(function (c) {
+          var msg = (c.commit && c.commit.message) || '', first = msg.split('\n')[0];
+          var m = /^(Data|Backstage):\s*(.+)$/.exec(first);
+          if (!m) return null;
+          var detail = msg.split('\n').slice(1).filter(function (l) { return l.trim() && !/^(Co-Authored-By|Claude-Session|Published by|- )/.test(l.trim()); })[0] || '';
+          return { title: m[2].charAt(0).toUpperCase() + m[2].slice(1), detail: detail.trim(), who: m[1] === 'Backstage' ? 'Backstage' : 'Claude', when: c.commit.author && c.commit.author.date };
+        }).filter(Boolean);
+      }).catch(function () { S.updates = S.updates || []; });
+  }
+  function updatesList(n) {
+    if (!S.updates) return '<p class="empty">Loading recent updates.</p>';
+    var u = S.updates.slice(0, n);
+    if (!u.length) return '<p class="empty">No data updates yet. Edits you publish and Claude’s direct updates show up here.</p>';
+    return '<ul class="list">' + u.map(function (x) {
+      return '<li><span class="grow"><span class="name">' + esc(x.title) + '</span><span class="sub">' + esc(x.who === 'Claude' ? 'Claude, direct update' : 'Published in Backstage') + ' · ' + esc(new Date(x.when).toLocaleString()) + (x.detail ? ' · ' + esc(x.detail) : '') + '</span></span><span class="pill good">Live</span></li>';
+    }).join('') + '</ul>';
+  }
   function refreshChanges() { return api('/backstage?op=changes').then(function (r) { S.pending = r.pending || []; S.published = r.published || []; }); }
   function loadData() { return Promise.all([getJson('/data/venues.json'), getJson('/data/venue_info.json'), getJson('/data/tours.json'), getJson('/setlists.json')]).then(function (r) { S.venues = r[0]; S.info = r[1]; S.tours = r[2]; S.setlists = r[3]; S.loaded = true; }); }
   function route() {
@@ -349,6 +372,7 @@
       if (!me.admin) { gate.hidden = false; app.hidden = true; status.className = 'status bad'; status.textContent = (me.email || 'This account') + ' does not have access to Backstage. Sign in with the email that was added to Backstage.'; return; }
       gate.hidden = true; app.hidden = false; $('[data-who-name]').textContent = me.name || me.email;
       view.innerHTML = '<p class="empty">Loading the data.</p>';
+      loadUpdates().then(function () { var h = location.hash.replace(/\?.*$/, ''); if (h === '' || h === '#home' || h === '#changes') route(); });
       return Promise.all([loadData(), refreshChanges()]).then(route);
     }).catch(function (err) { status.className = 'status bad'; status.textContent = err.message; });
   }
