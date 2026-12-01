@@ -24,9 +24,11 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'DM Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
-h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1{font-size:30px;line-height:36px}h2{font-size:19px;line-height:25px}h3{font-size:17px;line-height:23px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'DM Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-optical-sizing:auto}
+/* Type: the serif is for the wordmark and each page's title. Everything you work with is the sans, like the app's own lists and forms. */
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:32px;line-height:38px;letter-spacing:-.02em}
+h2{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.01em}h3{font-size:16px;line-height:22px;font-weight:700;letter-spacing:-.005em}
 p{margin:0}a{color:inherit}
 [hidden]{display:none!important}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -68,12 +70,12 @@ main:focus{outline:none}
 .hits{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(18,30,54,.18);padding:6px;max-height:420px;overflow:auto}
 .hit{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none}
 .hit:hover,.hit[aria-selected=true]{background:var(--panel-2)}
-.hit small{margin-left:auto;font-size:12px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.6px}
+.hit small{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--faint)}
 main{padding:26px 28px 40px;max-width:1240px;width:100%}
 
 /* Parts */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);min-width:0}
-label,.label{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:5px}
+label,.label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px}
 .hint{font-size:13px;color:var(--muted);margin-top:5px}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel-2);border:1.5px solid var(--line-2);border-radius:10px;padding:9px 12px;min-height:42px}
 textarea{min-height:96px;resize:vertical;line-height:1.5}
@@ -98,7 +100,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold-ink);outline:2px
 .name{font-weight:600}.sub{font-size:13px;color:var(--muted)}
 .rowlink{color:inherit;text-decoration:none;display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .rowlink:hover .name{text-decoration:underline}
-.mono{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-family:'Playfair Display',Georgia,serif;font-size:17px;color:#FFFFFF;background:#22355C}
+.mono{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;color:#FFFFFF;background:#22355C;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .mono.t-stadium{background:#2F5D50}.mono.t-amphitheater{background:#7A5A1E}.mono.t-theater{background:#6A3D5E}.mono.t-club{background:#3E4A63}.mono.t-festival{background:#8A4B2D}.mono.t-tour{background:#4B3F7A}
 .meter{width:76px;height:6px;border-radius:3px;background:var(--ring-bg);overflow:hidden;flex:none}
 .meter i{display:block;height:6px;background:var(--good)}
@@ -118,10 +120,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold-ink);outline:2px
 .ring{position:relative;width:132px;height:132px}
 .ring svg{width:132px;height:132px;stroke-width:10;transform:rotate(-90deg)}
 .ring .bgc{stroke:var(--ring-bg)}.ring .fgc{stroke:var(--ring);transition:stroke-dashoffset .8s ease}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:32px}
-.hero h2{font-size:24px;line-height:30px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:24px;line-height:30px;letter-spacing:-.015em}
 .stats{display:flex;gap:26px}
-.stat .num{font-family:'Playfair Display',Georgia,serif;font-size:28px;line-height:32px}
+.stat .num{font-size:28px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .stat .cap{font-size:13px;color:var(--muted)}
 .bars{display:grid;gap:11px;margin-top:14px}
 .bar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:14px}
@@ -145,19 +147,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold-ink);outline:2px
 .panel-head h2{flex:1}
 .preview{position:sticky;top:78px}
 .phone{border:1px solid var(--line);border-radius:26px;background:var(--panel-2);padding:14px;box-shadow:var(--shadow)}
-.phone-top{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);text-align:center;margin-bottom:10px}
-.phone h3{font-size:22px;line-height:27px}
+.phone-top{font-size:12.5px;font-weight:600;color:var(--faint);text-align:center;margin-bottom:10px}
+.phone h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:22px;line-height:27px;letter-spacing:-.01em}
 .phone .where{font-size:13px;color:var(--muted);margin:2px 0 12px}
 .pv{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:7px}
 .pv.on{border-color:var(--gold)}
-.pv-t{display:flex;align-items:center;gap:8px;font-family:'Playfair Display',Georgia,serif;font-size:15px}
+.pv-t{display:flex;align-items:center;gap:8px;font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:16px}
 .pv-s{font-size:12.5px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pv-d{font-size:12.5px;line-height:1.45;margin-top:8px;color:var(--ink)}
 .pv-l{margin:6px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted)}
 .pv-c{font-size:11.5px;color:var(--faint);margin-top:8px}
 .savebar{position:sticky;bottom:0;z-index:9;margin:18px -28px -40px;padding:12px 28px;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .savebar-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.savebar-in input{flex:1 1 110px;min-width:0;background:var(--panel-2)}
+.savebar-in input{flex:1 1 220px;min-width:0;background:var(--panel-2)}
+.savebar-in .btn{flex:1 1 160px}
 .sep{margin-top:8px;padding-top:18px;border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;max-width:min(92vw,520px);background:#121E36;color:#FFFFFF;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.3)}
 .toast.bad{background:#A3322A}
