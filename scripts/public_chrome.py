@@ -111,7 +111,7 @@ def header_html(path='/'):
         '<div class="header-actions">'
         '<a class="search-icon" href="/search" aria-label="Search Concerto"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg></a>'
         f'<a class="header-get" href="{app_link_campaign("website-header-mobile")}" rel="noopener">Get Concerto</a>'
-        f'<span class="dl-wrap"><a class="header-cta" href="{app_link_campaign("website-header")}" target="_blank" rel="noopener" data-dl-pop aria-haspopup="dialog">Download</a>'
+        f'<span class="dl-wrap"><a class="header-cta" href="{app_link_campaign("website-header")}" target="_blank" rel="noopener" data-dl-pop aria-haspopup="dialog">Get Concerto</a>'
         '<span class="dl-pop" role="dialog" aria-label="Get Concerto on your phone" hidden>'
         '<img class="dl-qr" src="/img/download-qr.png" width="132" height="132" alt="QR code: download Concerto">'
         '<span class="dl-copy"><b>Get Concerto on your phone</b><small>Point your phone camera at the code. Free on iPhone and Android.</small>'

@@ -65,7 +65,7 @@ def store_button(ct, label='Download on the App Store', tone='black'):
             '<img src="/img/badges/google-play.svg" alt="Get it on Google Play" width="180" height="53" loading="eager"></a>'
             '</span>')
 
-def close(title='See you at the show.', ct='website-close', fine='Free on iPhone and Android.'):
+def close(title='See You At The Show.', ct='website-close', fine='Free on iPhone and Android.'):
     return (f'<section class="c-close" id="download" data-reveal><div class="c-wrap">'
             '<img class="c-appicon" src="/img/app-icon-256.png" width="96" height="96" alt="Concerto app icon" loading="lazy">'
             f'<h2>{title}</h2><div class="c-close-row">{store_button(ct, tone="white")}'
@@ -178,7 +178,7 @@ def your_night():
               ('After the encore', 'The way home is already there.', 'The venue’s pickup guidance and your ride, kept with the show.')]
     tl = ''.join(f'<li><span class="c-when">{e(w)}</span><h3>{e(h)}</h3><p>{e(t)}</p></li>' for w, h, t in stages)
     free = ['Saving shows, from Concerto or your calendar', 'Your Night for every saved show', 'A show-day reminder for every saved show', f'Venue guides for {N_V} venues', 'Setlists, each with its show and date', 'Directions, parking, and rideshare']
-    paid = ['Leave Time: when to leave, from the trip right now', 'Exit Plan, timed to the last song', 'Bag Check against the venue’s policy', 'Re-plan My Night: new picks in one tap', 'More show-day alerts: before you leave and the way home', 'More Concerto AI answers each day']
+    paid = ['Leave Time: know when to head out', 'Bag Check against the venue’s published policy', 'Exit Plan: guidance for leaving the venue', 'Re-plan My Night: suggestions you review before anything changes', 'More show-day alerts: before you leave and the way home', 'More Concerto AI answers each day']
     cols = ('<div class="c-compare"><div><h3>Free</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in free) + '</ul></div><div><h3>Concerto+</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in paid) +
             '</ul><a class="c-link" href="/premium">About Concerto+</a></div></div>')
     return ('<main id="main-content" class="c-page">' +
@@ -239,9 +239,9 @@ def features():
         for sid, kick, t, d, shots, link, label in more)
     more_sec = ('<section class="c-section c-white" data-reveal><div class="c-wrap"><div class="c-fx-head"><h2 class="c-h2">Everything Else in Concerto</h2>'
                 '<p class="c-lead">Free on iPhone and Android, no account needed to browse.</p></div>' + rows_ + '</div></section>')
-    tools = [('plus-planner', 'Re-plan My Night', 'Before: Concerto re-picks how to get there and where to eat, with a reason for each pick.'),
-             ('plus-bag', 'Bag Check', 'At the door: take a photo of your bag and know before you leave if the venue allows it.'),
-             ('plus-exit', 'Exit Plan', 'The end: an alert before the last song, with your way out and where to meet your ride.')]
+    tools = [('plus-planner', 'Re-plan My Night', 'Receive thoughtful suggestions for dining and transportation. Review each proposed change before updating your evening.'),
+             ('plus-bag', 'Bag Check', 'Check your bag against the venue’s published policy before you arrive.'),
+             ('plus-exit', 'Exit Plan', 'Prepare for the journey home with guidance for leaving the venue.')]
     tool_cards = ''.join(f'<li>{shot(k, "Concerto+ " + t)}<h3><span>Concerto+</span> {e(t)}</h3><p>{e(d)}</p></li>' for k, t, d in tools)
     plus_sec = ('<section class="c-section c-navy c-fx-plusband" id="plus" data-reveal><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Concerto+')
                 + '<h2 class="c-h2">Concerto+ Makes Your Night Live</h2>'
@@ -251,11 +251,11 @@ def features():
                 + '<div class="c-fx-ptext"><p class="c-eyebrow">Always one tap away</p><h3>Inside Your Night</h3><p>Open your show and each tool is on the page, next to the part of the night it helps with.</p></div></div>'
                 + '<div class="c-actions"><a class="c-link" href="/premium">More about Concerto+</a></div></div></section>')
     return ('<main id="main-content" class="c-page">' + howto + more_sec + plus_sec
-            + close('Start with the show you’re going to.', 'website-features') + '</main>')
+            + close('Start With The Show You’re Going To.', 'website-features') + '</main>')
 
 def premium():
-    feats = [('Re-plan My Night', 'New picks for dinner and the ride, in one tap.'),
-             ('Bag Check', 'Your bag against the venue’s published rule, before you leave. The venue still decides at the door.'),
+    feats = [('Re-plan My Night', 'Receive thoughtful suggestions for dining and transportation. Review each proposed change before updating your evening.'),
+             ('Bag Check', 'Check your bag against the venue’s published policy before you arrive. The venue still decides at the door.'),
              ('More show-day alerts', 'A nudge before you leave, the way home after the encore, and a Reprise reminder the next morning. The 9am show-day reminder is free.')]
     rows = ''.join(f'<li><span class="c-num">0{i+1}</span><h3>{e(h)}</h3><p>{e(t)}</p></li>' for i, (h, t) in enumerate(feats))
     return ('<main id="main-content" class="c-page">' +
@@ -1260,19 +1260,44 @@ def bagcheck():
 def strip(items):
     return '<div class="c-wrap c-hero-strip">' + ''.join(f'<span>{x}</span>' for x in items) + '</div>' if items else ''
 
+
+_TC_KEEP = None
+def tc(text):
+    """Title Case for headings: every word capitalized, the way the owner sets headlines. Tags and
+    entities are left alone, and so is any artist, tour or venue name exactly as its source spells it."""
+    global _TC_KEEP
+    if not text: return text
+    if _TC_KEEP is None:
+        import json as _j
+        names = set()
+        try:
+            rows_ = lambda p, k: (lambda d: d if isinstance(d, list) else d.get(k, []))(_j.loads((ROOT / 'data' / p).read_text()))
+            for t in rows_('tours.json', 'tours'): names.update([t.get('artist') or '', t.get('tourName') or ''])
+            for v in rows_('venues.json', 'venues'): names.add(v.get('name') or '')
+        except Exception: pass
+        _TC_KEEP = sorted({n for n in names if n and re.search(r'(^|[\s\-])[a-z]', n)} | {'From the Concert to the City', 'iPhone', 'iOS', 'concertocity.com'}, key=len, reverse=True)
+    held = []
+    def hold(m): held.append(m.group(0)); return f'\x00{len(held)-1}\x00'
+    out = re.sub(r'<[^>]+>|&[#\w]+;', hold, text)
+    for n in _TC_KEEP:
+        for form in {n, e(n)}:
+            if form in out: out = out.replace(form, hold(re.match(r'.*', form, flags=re.S)))
+    out = re.sub(r"(?<![\w’'])([a-z])", lambda m: m.group(1).upper(), out)
+    return re.sub(r'\x00(\d+)\x00', lambda m: held[int(m.group(1))], out)
+
 def hero(kicker, h1, lead='', actions='', items=None, tone='cream', cls='', crumbs=''):
-    return (f'<section class="c-hero c-hero-{tone} {cls}"><div class="c-wrap c-hero-inner">{crumbs}{eyebrow(kicker)}<h1>{h1}</h1>'
+    return (f'<section class="c-hero c-hero-{tone} {cls}"><div class="c-wrap c-hero-inner">{crumbs}{eyebrow(kicker)}<h1>{tc(h1)}</h1>'
             + (f'<p class="c-lead">{lead}</p>' if lead else '') + (f'<div class="c-actions">{actions}</div>' if actions else '') + f'</div>{strip(items)}</section>')
 
 def rows(items):
-    return '<ol class="c-rows">' + ''.join(f'<li><span class="c-num">0{i+1}</span><h3>{e(h)}</h3><p>{t}</p>{extra}</li>' for i, (h, t, extra) in enumerate(items)) + '</ol>'
+    return '<ol class="c-rows">' + ''.join(f'<li><span class="c-num">0{i+1}</span><h3>{tc(e(h))}</h3><p>{t}</p>{extra}</li>' for i, (h, t, extra) in enumerate(items)) + '</ol>'
 
 def timeline(items):
     return '<ol class="c-timeline">' + ''.join(f'<li><span class="c-when">{e(w)}</span><h3>{e(h)}</h3><p>{e(t)}</p></li>' for w, h, t in items) + '</ol>'
 
 def section(tone, kicker, title, inner, narrow=False, sid=''):
     return (f'<section class="c-section c-{tone}"{f" id={chr(34)}{sid}{chr(34)}" if sid else ""} data-reveal><div class="c-wrap{" c-narrow" if narrow else ""}">'
-            + (eyebrow(kicker) if kicker else '') + (f'<h2 class="c-h2">{title}</h2>' if title else '') + inner + '</div></section>')
+            + (eyebrow(kicker) if kicker else '') + (f'<h2 class="c-h2">{tc(title)}</h2>' if title else '') + inner + '</div></section>')
 
 def mail(addr): return f'<a href="mailto:{addr}">{addr}</a>'
 
@@ -1403,8 +1428,8 @@ def premium():
              store_button('website-premium') + '<a class="c-link" href="#pricing">See pricing</a>',
              [f'{PLUS_PASS} Show Pass for one show', f'{PLUS_YEAR} a year for every show', 'Billed through the App Store'], 'gold')
     compare = rows([('Free', 'Your night is built when you save a show: the ride, dinner near the doors, doors, your seat, the show and the way home. You lock in each part, choose your alerts, and Concerto tells you if the show changes.', ''),
-                    ('Concerto+', 'On show day Concerto tells you when to leave, from how long the trip is right then. It checks your bag from a photo, and alerts you before the last song with your way out. It can also re-pick how you get there and where you eat, with a reason for each pick.', '')])
-    feats = rows([('Before the show: Re-plan My Night', 'Concerto re-picks how to get there and where to eat near the venue, gives a reason for each pick, and lays out the night in order around the venue’s doors. Swap any pick.', ''),
+                    ('Concerto+', 'On show day Concerto tells you when to leave, from how long the trip is right then. It checks your bag from a photo, and alerts you before the last song with your way out. It can also suggest dining and transportation changes, which you review and approve before anything is updated.', '')])
+    feats = rows([('Before the show: Re-plan My Night', 'Explore a more personalized evening with suggested dining and transportation changes, thoughtfully arranged around your concert. Review the recommendations, keep the arrangements you’ve already made, and approve any changes before they’re added to Your Night.', ''),
                   ('Leaving: Leave Time', 'On show day, Concerto checks how long the trip is from where you are to your dinner stop or the venue, and tells you when to leave. It checks again while Your Night is open, and alerts you ten minutes before. It needs your location, which is used for the trip and not saved.', ''),
                   ('At the door: Bag Check', 'Take a photo of your bag and Concerto checks it against the venue’s published policy. It shows the rule it used, and the venue still makes the final call.', ''),
                   ('The end of the night: Exit Plan', 'An alert about ten minutes before the last song, with your way out and where to meet your ride or find your car. Where a venue publishes its pickup spot, exits and lots, Concerto uses them.', ''),
@@ -1415,7 +1440,7 @@ def premium():
     where = ('<section class="c-section c-navy c-fx-plusband" data-reveal><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Where it lives')
              + '<h2 class="c-h2">Inside Your Night</h2><p class="c-lead">Open your show and each tool is on the page, next to the part of the night it helps with.</p></div>'
              + '<ul class="c-fx-tools">'
-             + f'<li>{pshot("plus-planner", "Concerto+ Re-plan My Night")}<h3><span>Concerto+</span> Re-plan My Night</h3><p>Concerto re-picks how to get there and where to eat, with a reason for each pick.</p></li>'
+             + f'<li>{pshot("plus-planner", "Concerto+ Re-plan My Night")}<h3><span>Concerto+</span> Re-plan My Night</h3><p>Receive thoughtful suggestions for dining and transportation. Review each proposed change before updating your evening.</p></li>'
              + f'<li>{pshot("plus-bag", "Concerto+ Bag Check")}<h3><span>Concerto+</span> Bag Check</h3><p>Take a photo of your bag and know before you leave if the venue allows it.</p></li>'
              + f'<li>{pshot("plus-exit", "Concerto+ Exit Plan")}<h3><span>Concerto+</span> Exit Plan</h3><p>An alert before the last song, with your way out and where to meet your ride.</p></li>'
              + '</ul><div class="c-fx-add c-fx-add-dark">' + pshot('plus-locked', 'The Concerto+ page for one show, with Show Pass and the yearly plan')
@@ -1425,7 +1450,7 @@ def premium():
                f'<div class="c-prices"><div><b>{PLUS_PASS}</b><span>Show Pass: everything in Concerto+ for one show, through the morning after. It also opens that show’s album in Reprise</span></div><div><b>{PLUS_YEAR}</b><span>a year, for every show you save. Includes Reprise+</span></div></div></div></section>')
     free = section('cream', 'Always free', '', '<p class="c-statement">Venue guides, places nearby, directions, the setlist, and your past shows in Reprise.<br>Never behind Concerto+.</p>', narrow=True)
     return ('<main id="main-content" class="c-page">' + h + section('cream', 'Free or Concerto+', 'Your Night is the same page either way.', compare) + section('white', 'What is included', 'Concerto handles four moments of the night.', feats) + where + pricing + free
-            + close('Start with Your Night.', 'website-premium', 'Free on iPhone and Android. Concerto+ is on iPhone.') + '</main>')
+            + close('Start With Your Night.', 'website-premium', 'Free on iPhone and Android. Concerto+ is on iPhone.') + '</main>')
 
 def about():
     h = hero('About Concerto', 'The concert-night<br>companion.', 'Concerto makes concert nights easier, with what you need to know about the venue, the tour, and the city around it.',
@@ -1826,7 +1851,7 @@ def app_accordion(title, questions, docs):
 
 def reprise_page():
     h = hero('By Concerto', 'Relive Your Shows<br>And Trips.',
-             'Reprise turns the photos from a concert or a trip into an album. From there you can make a card to share, send the photos to friends, or publish them to your own website.',
+             'Bring your photos together and make something personal to keep or share. Reprise turns the photos from a concert or a trip into an album. From there you can make a card to share, send the photos to friends, or publish them to your own website.',
              sister_link("reprise", "Reprise"), None, 'navy', crumbs=app_logo('reprise', 'Reprise', 737))
     shots = app_shots('reprise', [
         ('home', 'Your Albums', 'The Reprise home screen with a concert album and a trip album'),
@@ -1876,7 +1901,7 @@ def reprise_page():
 
 def medley_page():
     h = hero('By Concerto', 'Setlists And Streams,<br>In One Place.',
-             'Medley is the quick way to see what an artist is playing on tour. Search an artist, open the setlist, and play any song in Apple Music or Spotify.',
+             'Explore the songs, share what you heard, and find links to streams. Medley is the quick way to see what an artist is playing on tour. Search an artist, open the setlist, and play any song in Apple Music or Spotify.',
              sister_link("medley", "Medley"), None, 'navy', crumbs=app_logo('medley', 'Medley', 744))
     shots = app_shots('medley', [
         ('home', 'Your Shows First', 'The Medley home screen with setlists for saved shows and a list of tours'),
@@ -2082,7 +2107,7 @@ def build():
     else:
         rewrite('partners-thank-you.html', simple('Inquiry received', 'Thank you for<br>reaching out.', 'Concerto will review the fit and contact you at the email you provided if there is a next step. This does not activate a partnership or publish an offer.', '<a class="c-link" href="/partners">Back to Partners</a>'))
     if (ROOT / 'contact-thank-you.html').exists():
-        rewrite('contact-thank-you.html', simple('Message received', 'We have it.', 'Thanks for reaching out to Concerto. Your message is in the right place, and we will route it from the details you provided.', '<a class="c-link" href="/">Back to Concerto</a><a class="c-link" href="/about">About the company</a>'))
+        rewrite('contact-thank-you.html', simple('Message received', 'Thank You. We’ve Received Your Message.', 'Thanks for reaching out to Concerto. Your message is in the right place, and we will route it from the details you provided.', '<a class="c-link" href="/">Back to Concerto</a><a class="c-link" href="/about">About the company</a>'))
     ensure_page('night.html', 'A Night Planned with Concerto', 'A concert night planned in Concerto: dinner, doors, the show and the ride home, in one timeline.', '/night')
     _n = (ROOT / 'night.html').read_text()
     (ROOT / 'night.html').write_text(_n.replace('index,follow,max-image-preview:large', 'noindex,follow'))
@@ -2149,6 +2174,7 @@ def rewrite(rel, main):
     src = path.read_text()
     i = src.find('<main'); j = src.find(FOOTER_START)
     if i < 0 or j < 0: raise SystemExit(f'{rel}: missing main or footer marker')
+    main = re.sub(r'(<h2 class="c-h2"[^>]*>)(.*?)(</h2>)', lambda m: m.group(1) + tc(m.group(2)) + m.group(3), main, flags=re.S)
     src = src[:i] + main + src[j:]
     src = src.replace('<body class="public-site">', '<body class="public-site v8">', 1)
     path.write_text(src)
