@@ -74,9 +74,6 @@
 
 # ── BEGIN generated: .html -> canonical (scripts/build-redirects.py) ──
 /index.html / 301!
-/your-night /features 301!
-/your-night.html /features 301!
-/your-night/ /features 301!
 /christmas-concerts /blog/holiday-concerts-2026 301!
 /christmas-concerts.html /blog/holiday-concerts-2026 301!
 /christmas-concerts/ /blog/holiday-concerts-2026 301!
@@ -119,6 +116,7 @@
 /terms.html /terms 301!
 /tours.html /tours 301!
 /venues.html /venues 301!
+/your-night.html /your-night 301!
 /venue/1720.html /venue/1720 301!
 /venue/24-oxford.html /venue/24-oxford 301!
 /venue/3arena.html /venue/3arena 301!

@@ -1495,7 +1495,7 @@ def about():
                '<div><p class="c-body">Our founder, Jayce Wells, had tickets to the Eras Tour in Toronto. Planning the night meant bouncing between Google, Apple Maps and OpenTable just to figure out what was around the stadium.</p>'
                '<p class="c-body">So he designed one app for the exact show you are going to. It started with every NFL, NBA and MLB stadium, entered by hand, and now covers more than 1,000 venues worldwide.</p>'
                '<p class="c-body">Today you save a show and Concerto builds Your Night around it, with what you need to know about the venue and the tour, and what’s around you in the city. You can ask Concerto AI anything about your show. Afterward, Passport keeps your concert history. Reprise on iPhone is the dedicated place to turn your photos into albums and personal keepsakes.</p>'
-               '<div class="c-actions"><a class="c-link" href="/features#your-night">See Your Night</a><a class="c-link" href="/founder">Read Jayce&#8217;s letter</a></div></div></div></section>')
+               '<div class="c-actions"><a class="c-link" href="/your-night">See Your Night</a><a class="c-link" href="/founder">Read Jayce&#8217;s letter</a></div></div></div></section>')
     family = ('<section class="c-section c-cream" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('The family') + '<h2 class="c-h2">One Account,<br>Three Apps.</h2></div>'
               '<div><p class="c-body">Concerto is the concert experience. Medley is the music. Reprise is the creative memories. One account connects the three apps; Medley and Reprise are available on iPhone.</p>'
               '<p class="c-body"><b>Reprise</b> turns the photos from a show or a trip into an album and a card to share. <b>Medley</b> is the quick way to see what an artist is playing on tour, with setlists added by fans and fans streaming shows.</p>'
@@ -1750,7 +1750,7 @@ def near_me():
             '<noscript><p class="c-body">Turn on JavaScript to see shows near you, or open Near Me in Concerto.</p></noscript>'
             '<p class="c-qa-note">Tap a show to open it in Concerto, or open its venue guide for bag rules, doors, and parking.</p></div></section>')
     r = rows([('Find a show.', 'See what is on near you, by date.', '<a class="c-link" href="/tours">Browse tours</a>'),
-              ('Save it.', 'Save your concert in the app for Your Night: a suggested evening with the venue’s rules, the setlist, dining and transportation.', '<a class="c-link" href="/features#your-night">How Your Night works</a>'),
+              ('Save it.', 'Save your concert in the app for Your Night: a suggested evening with the venue’s rules, the setlist, dining and transportation.', '<a class="c-link" href="/your-night">How Your Night works</a>'),
               ('Know the venue.', 'Every venue guide is researched from official sources and dated.', '<a class="c-link" href="/venues">Browse venues</a>'), ('Explore Places In The App.', 'Choose a venue in Near Me to find dining, hotels and things to do. Add a place to Your Night when you have an upcoming saved show there.', '<a class="c-link" href="/download">Get Concerto</a>')])
     return '<main id="main-content" class="c-page">' + h + live + section('cream', 'How it works', 'From a show near you to Your Night.', r) + close() + '</main>'
 
@@ -2165,7 +2165,7 @@ def night_page():
             '<p class="c-night-empty" id="n-empty" hidden>This link is missing its plan. Ask for it again, or plan your own night in Concerto.</p>'
             # Shown only when the link carries the show: one tap saves the same show in the app, or opens the store.
             '<p class="c-night-going" id="n-going" hidden><a class="c-link" id="n-save" href="' + STORE('website-night-save') + '" rel="noopener">Going too? Save this show in Concerto</a></p>'
-                        '<div class="c-actions c-night-actions">' + store_button('website-night') + '<a class="c-link" href="/features#your-night">How Your Night works</a></div>'
+                        '<div class="c-actions c-night-actions">' + store_button('website-night') + '<a class="c-link" href="/your-night">How Your Night works</a></div>'
             '<p class="c-night-note">Seats and tickets stay private to the person who shared this.</p>'
             '</div></section></main><script src="/js/night.js" defer></script>')
 
