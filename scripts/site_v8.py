@@ -1447,7 +1447,13 @@ def your_night():
     paid = ['Leave Time: when to leave, from the trip right now', 'Exit Plan', 'Bag Check', 'Re-plan My Night', '30 Concerto AI answers a day', 'More alerts: your Exit Plan and presale timing']
     cols = ('<div class="c-compare"><div><h3>Free</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in free) + '</ul></div><div class="c-compare-plus"><h3>Concerto+</h3><ul>'
             + ''.join(f'<li>{e(x)}</li>' for x in paid) + f'</ul><p class="c-body">{e(PLUS_PRICE_LINE)}</p><a class="c-link" href="/premium">About Concerto+</a></div></div>')
-    return ('<main id="main-content" class="c-page">' + h + section('cream', 'Your night, already built', 'Change anything in one tap.', setup) + tabs_sec + memory + ask
+    how = section('white', 'How it works', 'How Your Night Works', rows([
+        ('Save a show', 'Find your show in Search, Tours or Near Me and save it. Concerto lays out the evening around the venue’s doors and the show time. It is free.', ''),
+        ('Make it yours', 'Keep the suggestions, swap them, or add your own places with Add A Stop and choose when you want to go. Anything you reserve yourself can be marked, and Concerto asks before changing it.', ''),
+        ('Let it guide you', 'On concert day, Home shows your doors and show times and your next stop. If you keep alerts on, you get a reminder that morning and about two hours before the show.', ''),
+        ('Keep the memory', 'The morning after, Concerto asks whether you went. Confirm it and the show joins your Passport, with the setlist, your seat and your notes.', ''),
+    ]), sid='how')
+    return ('<main id="main-content" class="c-page">' + h + how + section('cream', 'Your night, already built', 'Change anything in one tap.', setup) + tabs_sec + memory + ask
             + section('cream', 'What it costs', 'Your Night is free.', cols) + close('Save your next show.', 'website-your-night') + '</main>')
 
 def premium():
