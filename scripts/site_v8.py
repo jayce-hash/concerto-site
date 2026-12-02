@@ -1356,9 +1356,9 @@ def home():
             for n, src, alt, t, d in items)
         return f'<div class="c-appshots {extra}">{fig}</div>'
     # The four stages of a concert. The same four lead the app's Help screen (app/help.tsx).
-    steps = [('home', 'Concerto Home on an iPhone, with the next saved show at the top', 'Discover', 'Explore artists, tours, venues and nearby concerts. Favorite the artists and venues you love, or ask Concerto about your show.'),
+    steps = [('tours', 'The Tour Hub in Concerto, with tours near you', 'Discover', 'Explore artists, tours, venues and nearby concerts. Favorite the artists and venues you love, or ask Concerto about your show.'),
              ('pyn-night', 'Your Night in Concerto, laid out from dinner to the show', 'Prepare', 'Save your show for Your Night, a suggested evening with dining, stays, transportation, venue essentials and the music. Confirm your own arrangements.'),
-             ('plus-home', 'Your Night on show day', 'Experience', 'On concert day, open your plan for timing, directions, venue essentials and your ticket details. Explore available Perks, with optional Concerto+ guidance.'),
+             ('plus-home', 'Concerto Home on concert day, with doors and show times', 'Experience', 'On concert day, open your plan for timing, directions, venue essentials and your ticket details. Explore available Perks, with optional Concerto+ guidance.'),
              ('after-show', 'A past show in Passport', 'Remember', 'Keep your concert history in Passport, rediscover the music in Medley and preserve your favorite moments in Reprise on iPhone.')]
     four_free = [('Your Night', 'A personal plan from before the show to the journey home. Review and personalize each stop, with your venue essentials and concert details close at hand.', '/your-night', 'Explore Your Night'),
                  ('Venues', e(f'Guides for {V_COPY} venues worldwide: bag rules, parking, entry and nearby places, checked against official sources and dated.'), '/venues', 'Explore Venues'),
@@ -1452,7 +1452,9 @@ def your_night():
         ('Make it yours', 'Keep the suggestions, swap them, or add your own places with Add A Stop and choose when you want to go. Anything you reserve yourself can be marked, and Concerto asks before changing it.', ''),
         ('Let it guide you', 'On concert day, Home shows your doors and show times and your next stop. If you keep alerts on, you get a reminder that morning and about two hours before the show.', ''),
         ('Keep the memory', 'The morning after, Concerto asks whether you went. Confirm it and the show joins your Passport, with the setlist, your seat and your notes.', ''),
-    ]), sid='how')
+    ]) + '<div class="c-appshots" style="margin-top:56px">' + ''.join(
+        f'<figure><img src="{fx_src(k)}" width="657" height="1353" loading="lazy" alt="{e(alt)}"><figcaption><span class="c-shot-num">{n}</span><b>{e(t)}</b></figcaption></figure>'
+        for n, (k, alt, t) in enumerate([('home', 'Concerto Home with a saved show', 'Save A Show'), ('pyn-night', 'The evening in order in Your Night', 'Make It Yours'), ('plus-home', 'Concerto Home on concert day, with doors and show times', 'Let It Guide You'), ('after-show', 'A past show in Passport', 'Keep The Memory')], 1)) + '</div>', sid='how')
     return ('<main id="main-content" class="c-page">' + h + how + section('cream', 'Your night, already built', 'Change anything in one tap.', setup) + tabs_sec + memory + ask
             + section('cream', 'What it costs', 'Your Night is free.', cols) + close('Save your next show.', 'website-your-night') + '</main>')
 
