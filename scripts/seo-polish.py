@@ -162,7 +162,7 @@ DESC_FIXED = {
     'contact.html': 'Contact Concerto for fan support, venue, restaurant and hotel partnerships, media requests, and company inquiries, by email or the contact form.',
     'creators.html': 'Concerto works with creators who make useful concert-night content. Pitch a collaboration on venue guides, tours, setlists, or your show night.',
     'faq.html': 'How Concerto works, what stays free, how Your Night and House Map fit in, what Concerto+ adds, and what a verified date on a venue guide means.',
-    'index.html': 'Concerto makes show nights easier: guides to 1,000+ venues worldwide, tour dates and setlists, and things to do around every show. Free on iPhone and Android.',
+    'index.html': 'Concerto: 1,000+ venue guides, tour dates and setlists, personalized Your Night plans, nearby discovery and concert history. Free on iPhone and Android.',
     'investors.html': 'Concerto is building the companion for every concert night. Learn about the company and start a conversation with founder Jayce Wells.',
     'partner-artists.html': 'Concerto helps artists and tours give fans useful show-night information, from bag rules to setlists, and a reason to engage around every date.',
     'partner-hotels.html': 'Get your hotel in front of concert fans planning where to stay. Appear first in Nearby Hotels for your venue in the Concerto app for $299 a month.',
@@ -172,7 +172,7 @@ DESC_FIXED = {
     'press.html': 'Press resources for Concerto, the concert companion app: company background, founder Jayce Wells, coverage, and how to reach us for media inquiries.',
     'privacy.html': 'How Concerto collects, uses, and protects your information across the Concerto app and concertocity.com, and the choices you have about your data.',
     'terms.html': 'The terms that apply when you use the Concerto app and concertocity.com, including your account, Concerto+ subscriptions, and venue information.',
-    'your-night.html': 'Save a concert and Concerto builds one page for that night: the venue, the tour, the city around it, and your photos in Reprise afterward.',
+    'your-night.html': 'Plan a saved concert with Your Night: venue essentials, dining, transportation, the music and the journey home. Free on iPhone and Android.',
 }
 DLO, DHI = 110, 160
 

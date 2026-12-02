@@ -349,6 +349,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       function apply() {
         var q = input.value.trim(), shown = 0, dir = grid.closest('.c-directory');
+        document.querySelectorAll('[data-hub-editorial]').forEach(function (el) { el.hidden = !!q || Object.keys(chosen).length > 0; });
         if (dir) {
           dir.classList.toggle('is-searching', !!q || Object.keys(chosen).length > 0);
           // A search for a state or country itself ("texas", "tx", "new york") also offers that place's page.

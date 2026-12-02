@@ -94,7 +94,7 @@ def principles():
     items = [('Accurate before clever.', 'Researched from official sources. Dated, every time.'),
              ('Honest about the unknown.', 'Not confirmed? Concerto says so instead of guessing.'),
              ('The essentials are free.', 'Venue guides, setlists, places nearby, and Your Night. Never paywalled.'),
-             ('Private by default.', 'Ticket screenshots and photos stay on your phone.')]
+             ('Private by default.', 'Photos and ticket details are handled according to the feature you choose. See our Privacy Policy.')]
     cells = ''.join(f'<div class="c-principle"><span>0{i+1}</span><h3>{e(h)}</h3><p>{e(t)}</p></div>' for i, (h, t) in enumerate(items))
     return f'<section class="c-section c-white" data-reveal><div class="c-wrap">{eyebrow("What we believe")}<h2 class="c-h2">The night deserves accuracy.</h2><div class="c-principles">{cells}</div></div></section>'
 
@@ -148,7 +148,7 @@ def problem_section():
     return ('<section class="c-section c-navy" data-reveal><div class="c-wrap c-narrow">' + eyebrow('The problem') +
             '<p class="c-statement">A ticket has the date and the venue.<br>Planning the rest usually takes five different&nbsp;apps.</p>'
             '<p class="c-statement-after">What can I bring in? Where do I park? Where should we eat before the show?<br>'
-            'One page. Every answer sourced&nbsp;and&nbsp;dated.</p></div></section>')
+            'Venue guidance with official sources and verification dates, and a plan for the evening.</p></div></section>')
 
 def home():
     hero = (f'<section class="c-hero"><div class="c-wrap c-hero-grid"><div class="c-hero-copy">{eyebrow("Your Concert Companion")}'
@@ -200,58 +200,51 @@ def fx_src(k):
 FX_W, FX_H = 657, 1353
 
 def features():
-    """The Features page, built around one real night: Olivia Rodrigo at Intuit Dome, with LA for
-    Near Me and Venues. Screens are real app captures; every Ticketmaster and Google photo in them
-    is replaced with Concerto's own illustrations, and the planner is Plan My Night."""
-    def shot(k, alt, eager=False):
-        return f'<img class="c-fx-shot" src="{fx_src(k)}" width="{FX_W}" height="{FX_H}" alt="{e(alt)}" loading="{"eager" if eager else "lazy"}">'
-    # 1. How to use Concerto: find a show, save it, then Your Night (Before, Arrive, Show, After)
-    first = (
-        '<li class="c-fx-step">' + shot('home', 'Concerto Home on an iPhone, with Olivia Rodrigo at Intuit Dome as the next show', True)
-        + '<span class="c-fx-num">1</span><h3>Find Your Show</h3><p>Search an artist, a venue or a city, or ask Concerto AI. Your next show sits at the top of Home.</p></li>'
-        + '<li class="c-fx-step">' + shot('tour', 'Olivia Rodrigo’s tour page in Concerto with dates to save', True)
-        + '<span class="c-fx-num">2</span><h3>Save It</h3><p>Tap your show, or the bookmark on your date, and sign in. Your Night is ready for that show.</p></li>')
-    # 3. Plan your night: a few quick questions (or Concerto+ plans it), then the night in order.
-    plan_steps = [('pyn-start', 'Your Night right after saving a show, already built', 'Built When You Save', 'Save a show and your night is already in order: the ride, doors, the show and the way home.'),
-                  ('pyn-question', 'Your Night with a button to schedule the ride', 'Lock It In', 'Schedule the ride, reserve a table, add your ticket. One tap hands each one off, and you mark it done.'),
-                  ('pyn-night', 'Your Night as a timeline', 'Your Night, in Order', 'Dinner, doors, your seat, the show and the ride home. Tap any stop for its details.')]
-    night = ('<div class="c-fx-night" id="your-night"><div class="c-fx-nhead"><span class="c-fx-num">3</span><h3>Your Night, Already Built</h3>'
-             '<p>Nothing to answer up front. Lock in each part when you are ready.</p></div>'
-             '<ol class="c-fx-steps c-fx-steps-3">' + ''.join(f'<li class="c-fx-step">{shot(k, a)}<h3>{e(t)}</h3><p>{e(d)}</p></li>' for k, a, t, d in plan_steps) + '</ol>'
-             '</div>')
-    howto = ('<section class="c-section c-cream c-fx-top"><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Features')
-             + '<h1>How to Use Concerto</h1>'
-             + '<p class="c-lead">Find a show, save it, and plan your night. Here’s one night, start to finish: Olivia Rodrigo at Intuit Dome.</p>'
-             + store_button('website-features') + '</div>'
-             + f'<ol class="c-fx-steps">{first}</ol>{night}</div></section>')
-    # 2. The rest of Concerto: Tours, Venues, Near Me
-    more = [
-        ('tours', 'Tours', 'Every Tour, and the Songs', f'{(N_T // 10) * 10}+ tours on the road, each with every upcoming date and the setlist it’s been playing, with the show it came from. Favorite an artist and you’ll get an alert when they add dates, free.',
-         [('tours', 'Tours in Concerto'), ('tour', 'A tour page with dates')], '/tours', 'Browse tours'),
-        ('venues', 'Venues', 'Know the Venue Before You Go', f'Guides for {V_COPY} venues worldwide: bag policy, entrances and doors, parking, rideshare, food and drink, re-entry and accessibility, each checked against the venue’s official sources and dated. At Madison Square Garden, Crypto.com Arena, American Airlines Center and Scotiabank Arena, House Map shows every food stand, bar, restroom and entrance by section.',
-         [('venues', 'Venues in Concerto'), ('venue', 'The Intuit Dome venue guide with its bag policy open')], '/venues', 'Browse venue guides'),
-        ('near-me', 'Near Me', 'What’s On Around You', 'Every concert around you, night by night, on a map. Pick another city to plan a trip, and tap any show to see its venue guide and save it.',
-         [('nearme', 'Near Me in Los Angeles')], '/near-me', 'See concerts near you'),
-    ]
-    rows_ = ''.join(
-        f'<article class="c-fx-feature" id="{sid}"><div class="c-fx-ftext">{eyebrow(kick)}<h3>{e(t)}</h3><p>{e(d)}</p><a class="c-link" href="{link}">{label}</a></div>'
-        f'<div class="c-fx-pair{" c-fx-single" if len(shots) == 1 else ""}">{"".join(shot(k, a) for k, a in shots)}</div></article>'
-        for sid, kick, t, d, shots, link, label in more)
-    more_sec = ('<section class="c-section c-white" data-reveal><div class="c-wrap"><div class="c-fx-head"><h2 class="c-h2">Everything Else in Concerto</h2>'
-                '<p class="c-lead">Free on iPhone and Android, no account needed to browse.</p></div>' + rows_ + '</div></section>')
-    tools = [('plus-planner', 'Re-plan My Night', 'Receive thoughtful suggestions for dining and transportation. Review each proposed change before updating your evening.'),
-             ('plus-bag', 'Bag Check', 'Check your bag against the venue’s published policy before you arrive.'),
-             ('plus-exit', 'Exit Plan', 'Prepare for the journey home with guidance for leaving the venue.')]
-    tool_cards = ''.join(f'<li>{shot(k, "Concerto+ " + t)}<h3><span>Concerto+</span> {e(t)}</h3><p>{e(d)}</p></li>' for k, t, d in tools)
-    plus_sec = ('<section class="c-section c-navy c-fx-plusband" id="plus" data-reveal><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Concerto+')
-                + '<h2 class="c-h2">Concerto+ Makes Your Night Live</h2>'
-                + f'<p class="c-lead">Your Night is free, and it is built for every show you save. Concerto+ keeps it live on show day: Leave Time tells you when to leave, Exit Plan gets you out, and Bag Check clears your bag. A Show Pass turns it on for one show, through the morning after, for {PLUS_PASS}. Concerto+ covers every show for {PLUS_YEAR} a year, with 30 Concerto AI answers a day.</p></div>'
-                + f'<ul class="c-fx-tools">{tool_cards}</ul>'
-                + '<div class="c-fx-add c-fx-add-dark">' + shot('plus-home', 'Your Night with a Show Pass')
-                + '<div class="c-fx-ptext"><p class="c-eyebrow">Always one tap away</p><h3>Inside Your Night</h3><p>Open your show and each tool is on the page, next to the part of the night it helps with.</p></div></div>'
-                + '<div class="c-actions"><a class="c-link" href="/premium">More about Concerto+</a></div></div></section>')
-    return ('<main id="main-content" class="c-page">' + howto + more_sec + plus_sec
-            + close('Start With The Show You’re Going To.', 'website-features') + '</main>')
+    """Four guest goals, with existing product-capture keys for the approved native screenshots."""
+    def shot(k, alt):
+        return f'<img class="c-fx-shot" src="{fx_src(k)}" width="{FX_W}" height="{FX_H}" alt="{e(alt)}" loading="lazy">'
+    def feature(anchor, label, title, body, images, href, action):
+        return (f'<article class="c-fx-feature" id="{anchor}"><div class="c-fx-ftext">{eyebrow(label)}<h3>{e(title)}</h3><p>{e(body)}</p><a class="c-link" href="{href}">{e(action)}</a></div>'
+                f'<div class="c-fx-pair{" c-fx-single" if len(images) == 1 else ""}">{"".join(shot(k, alt) for k, alt in images)}</div></article>')
+    h = hero('Features', 'Your Concert.<br>Your City. Your Night.',
+             'Discover the show, prepare for the evening, enjoy the experience and remember it afterward. Concerto brings the information and planning together, free on iPhone and Android.',
+             store_button('website-features') + '<a class="c-link" href="/your-night">Explore Your Night</a>',
+             [f'{V_COPY} venue guides', f'{N_T} tours', f'{N_S} setlists'], 'cream')
+    nav = ('<div class="c-wrap c-feature-nav"><nav aria-label="Explore Concerto features">'
+           '<a href="#discover">Discover</a><a href="#prepare">Prepare</a><a href="#experience">Experience</a><a href="#remember">Remember</a></nav></div>')
+    discover = (feature('home', 'Home & Ask', 'A Welcome Made For Your Show.',
+                       'Find an artist, venue or city, ask Concerto a question, or open your next saved concert. Favorite artists and venues for a more relevant discovery experience.', [('home', 'Concerto home screen')], '/search', 'Ask Concerto')
+                + feature('tours', 'Tours & Setlists', 'Get Closer To The Music.',
+                          f'Explore {N_T} tours and their upcoming dates, reveal the setlist when you are ready, and open songs in Apple Music or Spotify. Save a show to begin Your Night, or favorite an artist to keep up with their dates.', [('tours', 'Concerto tours hub'), ('tour', 'Concerto tour details')], '/tours', 'Explore Tours')
+                + feature('near-me', 'Near Me', 'Explore Around Your Concert.',
+                          'Shows helps you discover concerts near your chosen location. In the app, Places explores dining, hotels and things to do around a venue. With an upcoming saved show there, add a place to Your Night.', [('nearme', 'Concerto nearby discovery')], '/near-me', 'Explore Nearby Shows'))
+    prepare = (feature('venues', 'Venues', 'Know Before You Go.',
+                       f'Guides to {V_COPY} venues worldwide cover bag policies, entrances, parking, rideshare, accessibility, food and drink, ticket pickup and re-entry. Official sources and verification dates are provided with available guidance. Explore nearby dining and stays, or find your show at the venue.', [('venues', 'Concerto venue hub'), ('venue', 'Concerto venue guide')], '/venues', 'Explore Venues')
+               + feature('your-night', 'Your Night · Free', 'Your Evening, Thoughtfully Planned.',
+                         'Save a concert and bring your stay, travel, dining, venue essentials, seat, the music and getting home together in a suggested chronological plan. Personalize it as you go. Reservations and transportation are yours to confirm.', [('pyn-start', 'Your Night overview'), ('pyn-night', 'Your Night itinerary')], '/your-night', 'Explore Your Night')
+               + app_points([('My Shows', 'Keep upcoming concerts and their plans together. Your next show is featured on Home.'), ('Calendar & Tickets', 'With permission, find concerts from your calendar or add a show to it. Add your seat and ticket details; open tickets where they are stored.'), ('Favorites', 'Keep the artists and venues you care about within reach. Choose which discovery alerts you receive.')]))
+    experience = (feature('show-day', 'Concert Day', 'Every Detail Within Reach.',
+                          'Open your saved concert for available show and door times, your next itinerary step, venue guidance and directions. With notifications enabled, Concerto can remind you of upcoming shows. At supported arenas, House Map helps you find facilities by section.', [('plus-home', 'Your Night on concert day')], '/your-night', 'See Concert-Day Guidance')
+                  + app_points([('Concerto Perks', 'Explore available partner offers near a show. An eligible free account is enough to access Perks; read each offer’s terms before redeeming.'), ('Concerto Partners', 'Restaurants and hotels with paid placement are clearly labeled. Partner offers are optional and availability varies.'), ('Concerto AI', 'Ask questions about the venue, tour or show. Consult the original source for important details. Free use has a daily allowance.')])
+                  + '<div class="c-actions"><a class="c-link" href="/perks">Explore Perks</a><a class="c-link" href="/partners">Meet Concerto Partners</a></div>')
+    plus_tools = [('plus-planner', 'Re-plan My Night', 'Review suggested dining and transportation changes before updating your evening. Existing confirmed arrangements are protected.'),
+                  ('plus-bag', 'Bag Check', 'Check a photo of your bag against the venue’s published policy. The venue makes the final decision.'),
+                  ('plus-exit', 'Exit Plan', 'Prepare for the journey home with guidance for leaving the venue.')]
+    tools = ''.join(f'<li>{shot(k, "Concerto+ " + t)}<h3>{e(t)}</h3><p>{e(d)}</p></li>' for k, t, d in plus_tools)
+    plus = ('<section class="c-section c-navy c-fx-plusband" id="plus" data-reveal><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Concerto+')
+            + '<h2 class="c-h2">A Little More Peace Of Mind.</h2><p class="c-lead">Additional services within Your Night, including Leave Time, which uses available travel estimates to help you decide when to head out, and an increased Concerto AI allowance.</p></div>'
+            + f'<ul class="c-fx-tools">{tools}</ul><div class="c-actions"><a class="c-btn c-btn-navy" href="/premium">Explore Concerto+</a></div>'
+            + f'<p class="c-body">{PLUS_YEAR} a year or {PLUS_PASS} for one eligible show. Purchases currently available on iPhone. Your Night stays free.</p></div></section>')
+    remember = (feature('passport', 'Passport · Free', 'Your Life In Live Music.',
+                        'Keep your concert history, original plans, notes and music. Confirm attendance to build a record of the artists, venues and cities you have experienced. Your Year In Concerts celebrates the calendar year. Older records are distinguished from confirmed attendance.', [('after-show', 'Concerto completed concert record')], '/your-night#passport', 'Discover Passport')
+                + app_points([('Medley', 'Explore the songs, fan setlists and links to streams in our dedicated music app.'), ('Reprise', 'Make the memories yours: organize photos into concert or trip albums and create personal cards. Both sister apps are available on iPhone.')])
+                + '<div class="c-actions"><a class="c-link" href="/medley">Explore Medley</a><a class="c-link" href="/reprise">Explore Reprise</a></div>')
+    return ('<main id="main-content" class="c-page">' + h + nav
+            + section('white', '01 · Discover', 'Find Your Next Experience.', discover, sid='discover')
+            + section('cream', '02 · Prepare', 'Every Detail, Brought Together.', prepare, sid='prepare')
+            + section('white', '03 · Experience', 'Make The Most Of The Night.', experience, sid='experience') + plus
+            + section('cream', '04 · Remember', 'More Than A Night.', remember, sid='remember')
+            + close('Start With Your Next Concert.', 'website-features') + '</main>')
 
 def premium():
     feats = [('Re-plan My Night', 'Receive thoughtful suggestions for dining and transportation. Review each proposed change before updating your evening.'),
@@ -356,6 +349,34 @@ def area_crumb(v):
     _, name, slug = venue_area(v)
     return f'<a href="/concert-venues/{slug}">{e(name)}</a><span>/</span>' if slug in _AREA_PAGES else ''
 
+def discovery_card(href, title, subtitle, photo, action):
+    return (f'<a class="c-discovery-card" href="{e(href)}">{photo}<div class="c-discovery-copy">'
+            f'<h3>{e(title)}</h3><p>{e(subtitle)}</p><span class="c-discovery-action">{e(action)} <span aria-hidden="true">›</span></span></div></a>')
+
+def destination_spotlights():
+    picks = ['american-airlines-center', 'madison-square-garden', 'red-rocks-amphitheatre']
+    by = {v['id']: v for v in VENUES}
+    cards = []
+    for slug in picks:
+        v = by.get(slug)
+        if not v: continue
+        photo = f'<div class="c-discovery-photo" data-vphoto data-vname="{e(v["name"])}" data-vcity="{e(v.get("city"))}" data-vlat="{e(v.get("lat"))}" data-vlng="{e(v.get("lng"))}"></div>'
+        cards.append(discovery_card(f'/venue/{slug}', v['name'], place(v), photo, 'Explore Venue Guide'))
+    return (f'<section class="c-section c-white c-discovery" data-hub-editorial><div class="c-wrap"><h2 class="c-h2">Iconic Destinations</h2><div class="c-discovery-grid">{"".join(cards)}</div></div></section>' if cards else '')
+
+def artist_spotlights():
+    # Newest available setlists, not an assertion that the artists have a show near the visitor.
+    eligible = [t for t in TOURS if LIVE.get(t['tourId'], {}).get('songs') and LIVE.get(t['tourId'], {}).get('updated')]
+    eligible.sort(key=lambda t: LIVE[t['tourId']]['updated'], reverse=True)
+    cards, seen = [], set()
+    for t in eligible:
+        if t['artist'].casefold() in seen: continue
+        seen.add(t['artist'].casefold())
+        photo = f'<div class="c-discovery-photo" data-artist="{e(t["artist"])}"></div>'
+        cards.append(discovery_card(f'/tour/{t["tourId"]}', t['artist'], t['tourName'], photo, 'Explore Tour'))
+        if len(cards) == 3: break
+    return (f'<section class="c-section c-white c-discovery" data-hub-editorial><div class="c-wrap"><h2 class="c-h2">In The Spotlight</h2><p class="c-discovery-lead">Recently updated setlists from the tour collection.</p><div class="c-discovery-grid">{"".join(cards)}</div></div></section>' if cards else '')
+
 def venues_hub():
     # Every venue stays in the page so search and filters reach all of them; past the first few per
     # state, rows are folded until someone searches, and "See all" opens that state's own page.
@@ -369,9 +390,9 @@ def venues_hub():
         code = vs[0].get('state') if (vs[0].get('country') or '').upper() in ('US', 'USA') else vs[0].get('country')
         top = (f'<li class="c-seeall c-seeall-top" data-area="{e(g["name"])} {e(code or "")}"><a href="{url}">See all {len(vs)} in {e(g["name"])}</a></li>' if g['page'] else '')
         body += f'<div class="c-group"><h2>{head}</h2><ul>{top}{rows}{more}</ul></div>'
-    return ('<main id="main-content" class="c-page">' + hub_intro('Venue guides', f'{V_COPY} venues.<br>Every rule, checked.', 'Bag policy, entry, parking, rideshare, accessibility.<br>From official sources, dated.', 'Search venues or cities', '.c-entry',
+    return ('<main id="main-content" class="c-page">' + hub_intro('Venue guides', 'Every Destination.<br>Every Detail.', 'Find the venue and know before you go: bag policy, entry, parking, rideshare and accessibility. Official sources and verification dates.', 'Search venues or cities', '.c-entry',
                       groups=[('type', 'Type', VENUE_TYPES), ('region', 'Region', REGIONS)])
-            + f'<section class="c-section c-white"><div class="c-wrap c-directory c-directory-fold">{body}</div></section>' + request_form('venue') + close() + '</main>')
+            + destination_spotlights() + f'<section class="c-section c-white" id="venue-directory"><div class="c-wrap"><h2 class="c-h2">Explore All {N_V:,} Venues</h2><p class="c-discovery-lead">Browse by state or country, or search for a city or venue above.</p></div><div class="c-wrap c-directory c-directory-fold">{body}</div></section>' + request_form('venue') + close() + '</main>')
 
 def area_page(g):
     """/concert-venues/<state>: every venue guide in one state or country, by city."""
@@ -491,10 +512,10 @@ def tours_hub():
         return (f'<li class="c-entry" data-f-genre="{slug_val(t.get("genre") or "")}" data-f-setlist="{"yes" if n else ""}"><a href="/tour/{t["tourId"]}">{e(t["artist"])}</a>'
                 f'<span>{e(t["tourName"])}{" · " + songs_word(n) if n else ""}</span></li>')
     body = ''.join(f'<div class="c-group"><h2>{e(k)}</h2><ul>' + ''.join(row(t) for t in ts) + '</ul></div>' for k, ts in groups.items())
-    return ('<main id="main-content" class="c-page">' + hub_intro('Tours', f'{N_T} tours<br>on the road.', f'Dates, the official tour site, and {N_S} setlists, each with its show and date.', 'Search artists or tours', '.c-entry',
+    return ('<main id="main-content" class="c-page">' + hub_intro('Tours', 'Find Your Next<br>Unforgettable Night.', 'Discover the artists and tours on the road. Explore dates, official tour sites and setlists, each with its show and date.', 'Search artists or tours', '.c-entry',
                       groups=([('genre', 'Genre', [(slug_val(g), g) for g in TOUR_GENRES if any(t.get('genre') == g for t in TOURS)])] if any(t.get('genre') for t in TOURS) else [])
                       + [('setlist', 'Setlist', [('yes', 'Has a setlist')])])
-            + f'<section class="c-section c-white"><div class="c-wrap c-directory">{body}</div></section>' + request_form('tour') + close() + '</main>')
+            + artist_spotlights() + f'<section class="c-section c-white" id="tour-directory"><div class="c-wrap"><h2 class="c-h2">Explore All {N_T:,} Tours</h2><p class="c-discovery-lead">Browse the complete A–Z collection, including {N_S} available setlists.</p></div><div class="c-wrap c-directory">{body}</div></section>' + request_form('tour') + close() + '</main>')
 
 STAR = '<svg class="c-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.9 5.6 4.9 9.600 10.500 10.500-5.600.900-9.600 4.900-10.500 10.500C11.100 16.900 7.100 12.900 1.500 12 7.100 11.100 11.100 7.100 12 1.500Z" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linejoin="round"/></svg>'
 
@@ -692,7 +713,7 @@ def upcoming_shell(v):
     """Filled by js/public-v6.js from the same Ticketmaster feed the app uses. Hidden until it has shows."""
     return (f'<section class="cx-sec c-upcoming" id="upcoming" data-venue-upcoming hidden aria-labelledby="up-h"><div class="cx-wrap">'
             f'<div class="cx-sec-head"><h2 class="cx-h2" id="up-h">Upcoming shows at {e(v["name"])}</h2></div><ol class="c-up-list"></ol>'
-            f'<p class="cx-note">Save a show in Concerto and get its bag rules, doors, and parking on the morning of the show.</p></div></section>')
+            f'<p class="cx-note">Save a date in Concerto to bring its venue essentials, nearby places and suggested evening together in Your Night.</p></div></section>')
 
 BAG_FOCUS = json.loads((ROOT / 'data/bag_focus.json').read_text()) if (ROOT / 'data/bag_focus.json').exists() else {}
 
@@ -797,8 +818,9 @@ def vp_glance(v, info):
     for g in venue_glance(info):
         val = nb_dims(g['value'])
         if g['key'] == 'bag':
-            dims = _bag_dims(_sec_text(info.get('bagPolicy')))
-            if dims: val = 'Up to ' + dims
+            raw = _sec_text(info.get('bagPolicy')) or ''
+            first = re.split(r'(?<=[.!?])\s', raw)[0]
+            val = e(first) if first and len(first) <= 100 else 'View Full Policy'
         tiles += f'<a class="vp-tile" href="#{e(g["anchor"])}"><span>{e(g["label"])}</span><b>{val}</b></a>'
     return f'<section class="vp-glance" id="glance" aria-label="At a glance">{tiles}</section>' if tiles else ''
 
@@ -920,13 +942,14 @@ def venue_page(v):
     intro = f'<p class="vp-intro">{e(name)} {topics}.{checked}</p>'
     return ('<main id="main-content" class="c-page cx vp">'
             + hero + jumpbar
-            + '<div class="vp-wrap">' + intro + vp_glance(v, info) + body
-            + upcoming_shell(v).replace('class="cx-sec c-upcoming"', 'class="vp-sec c-upcoming"').replace('<div class="cx-wrap">', '<div>', 1)
+            + '<div class="vp-wrap">' + intro + vp_glance(v, info)
+            + f'<section class="vp-sec" id="plan-your-night"><div class="c-venue-plan"><p class="c-eyebrow">Your Night · Free</p><h2>Plan Your Night</h2><p>Have a concert in mind? Save your show in Concerto to bring dining, getting there, the venue essentials, the music and your journey home into a personal plan.</p><div class="c-actions"><a class="c-btn c-btn-navy" href="/your-night">Explore Your Night</a><a class="c-link" href="/download">Get Concerto</a></div></div></section>'
+            + body + upcoming_shell(v).replace('class="cx-sec c-upcoming"', 'class="vp-sec c-upcoming"').replace('<div class="cx-wrap">', '<div>', 1)
             + eat + stay_link(v) + questions + '</div>'
-            + f'<section class="cx-sec" id="around" data-nearby="{e(v["id"])}" data-name="{e(name)}" hidden><div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2">More Around {e(name)}</h2></div><div class="cx-rows"></div><p class="cx-attr">Google Maps</p></div></section>'
+            + f'<section class="cx-sec" id="around" data-nearby="{e(v["id"])}" data-name="{e(name)}" hidden><div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2">Beyond The Venue</h2></div><div class="cx-rows"></div><p class="cx-attr">Google Maps</p></div></section>'
             + (f'<section class="cx-sec" id="venues"><div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2">Nearby Venues</h2></div><div class="cx-tiles">{near_html}</div></div></section>' if near else '')
             + f'<section class="cx-sec cx-sec-tight"><div class="cx-wrap"><p class="cx-cta-line"><b>Own a restaurant or hotel near {e(name)}?</b> Reach concert fans planning their night here. <a href="/partners/restaurants">For restaurants</a> · <a href="/partners/hotels">For hotels</a></p></div></section>'
-            + close('Going to a show here?', 'website-venue', f'Save your show in Concerto. At 9am on show day, it sends you the doors and show time at {name}, with Your Night one tap away. Free on iPhone and Android.')
+            + close('Make It Your Night.', 'website-venue', f'Save your show at {name} in Concerto for a personal evening plan, venue guidance and concert-day essentials. Free on iPhone and Android.')
             + '</main>')
 
 RULES = (('bagPolicy', 'Bags'), ('gates', 'Entry'), ('reEntry', 'Re-entry'), ('parking', 'Parking'), ('rideshare', 'Rideshare'))
@@ -1098,8 +1121,8 @@ def tour_dates_shell(t):
     # so its dates are searched by that name, in every category, matching the start of the billing.
     extra = (f' data-tour-keyword="{e(sh.get("searchTerm") or t["artist"])}" data-tour-match="prefix"' + (' data-tour-any' if sh.get('anyCategory') else '')) if sh else ''
     return (f'<section class="cx-sec c-upcoming" id="dates" data-tour-dates data-tour-artist="{e(t["artist"])}" data-tour="{e(t["tourId"])}"{extra} hidden aria-labelledby="dates-h">'
-            f'<div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2" id="dates-h">Tour Dates <span class="c-up-count" data-count></span></h2></div>'
-            '<ol class="c-up-list"></ol><p class="cx-note">Save a show in Concerto and get its bag rules, doors, and parking on the morning of the show.</p></div></section>')
+            f'<div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2" id="dates-h">Find Your Show <span class="c-up-count" data-count></span></h2></div>'
+            '<ol class="c-up-list"></ol><p class="cx-note">Save a date in Concerto to bring its venue essentials, nearby places and suggested evening together in Your Night.</p></div></section>')
 
 def cx_panel(anchor, ic, title, meta, body, check=True):
     """An always-open white card, like the app's Setlist card."""
@@ -1120,7 +1143,7 @@ def app_store_slot(app, name):
     live = store.startswith('https://apps.apple.com/')
     return (f'<a class="c-store" data-store{"" if live else " hidden"} href="{e(store) if live else "/" + app}" target="_blank" rel="noopener" aria-label="Download {name} on the App Store">'
             '<img src="/img/badges/app-store-black.svg" alt="Download on the App Store" width="160" height="53" loading="lazy"></a>'
-            f'<p class="c-soon" data-soon{" hidden" if live else ""}>Coming Soon To The App Store</p>')
+            + ('<p class="c-soon" data-soon hidden>Available On The App Store</p>' if live else '<p class="c-soon" data-soon>Check App Store Availability</p>'))
 
 def medley_store(ct='website-setlist'):
     """Medley's App Store page with a campaign tag, so App Store Connect shows what the setlist
@@ -1166,8 +1189,8 @@ def tour_page(t):
     (or the cast for a show), each as a white card."""
     s = SETS.get(t['tourId']); songs = (s or {}).get('songs') or []
     sh = show_info(t['tourId'])
-    site = cx_btn(t['tourWebsite'], 'Tour site', 'globe', attrs=' target="_blank" rel="noopener"') if t.get('tourWebsite') else ''
-    panels, chips = [], [('dates', 'Tour dates')]
+    site = cx_btn(t['tourWebsite'], 'Tour Site', 'globe', attrs=' target="_blank" rel="noopener"') if t.get('tourWebsite') else ''
+    panels, chips = [], [('dates', 'Tour Dates')]
     if songs:
         first, last = songs[0], songs[-1]
         lead = f'<p class="cx-lead"><b>Setlist:</b> {songs_word(len(songs))}, opening with “{e(first)}” and closing with “{e(last)}”.</p>'
@@ -1181,14 +1204,14 @@ def tour_page(t):
         chips.append(('setlist', 'Setlist'))
     elif sh:
         lead = f'<p class="cx-lead">{e(sh["body"])}</p>'
-        panels.append(cx_panel('the-show', 'info', sh.get('eyebrow') or 'The show', f'Updated {pretty_date(sh.get("updated"))}' if sh.get('updated') else '',
+        panels.append(cx_panel('the-show', 'info', sh.get('eyebrow') or 'The Show', f'Updated {pretty_date(sh.get("updated"))}' if sh.get('updated') else '',
             f'<p>{e(sh["body"])}</p><p>{e(sh["heading"])} Dates are above as they’re announced, with a guide to every arena.</p>'))
         if sh.get('cast'):
             panels.append(cx_panel('cast', 'users', sh.get('castTitle') or 'Cast', '', '<ul class="cx-cast">' + ''.join(f'<li>{e(x)}</li>' for x in sh['cast']) + '</ul>'
                 + (f'<p class="cx-fine">{e(sh["castNote"])}</p>' if sh.get('castNote') else '')))
         if sh.get('troupe'):
             panels.append(cx_panel('troupe', 'users', sh.get('troupeTitle') or 'Troupe', '', '<ul class="cx-cast">' + ''.join(f'<li>{e(x)}</li>' for x in sh['troupe']) + '</ul>'))
-        chips.append(('the-show', 'The show'))
+        chips.append(('the-show', 'The Show'))
     elif t['tourId'] == 'jingle-ball-2026-tour':
         d = jingle_ball_data()
         lead = f'<p class="cx-lead">Every city has its own lineup. Dates, lineups, and a guide to every venue, from {e(d["source"])}.</p>'
@@ -1205,26 +1228,27 @@ def tour_page(t):
         if s:
             panels.append(cx_panel('setlist', 'music', 'Setlist', 'Coming soon', '<p><b>Setlist Coming Soon!</b> Concerto is following this tour. Songs appear here when there is a usable current setlist, never a guessed one.</p>', check=False))
             chips.append(('setlist', 'Setlist'))
-    panels.append(cx_panel('about', 'info', 'About the tour', '', f'<p>{e(t["artist"])}: {e(t["tourName"])}. Open the tour in Concerto to save a date and get the venue’s rules, directions, and a show-day reminder with it.</p>'
-        + (f'<div class="cx-links"><a href="{e(t["tourWebsite"])}" target="_blank" rel="noopener">Official tour site</a></div>' if t.get('tourWebsite') else '')))
+    panels.append(cx_panel('about', 'info', 'About The Tour', '', f'<p>{e(t["artist"])}: {e(t["tourName"])}. Find your date and save the show in Concerto for Your Night, with venue essentials, nearby places and the music. Favorite the artist to keep up with new dates.</p>'
+        + (f'<div class="cx-links"><a href="{e(t["tourWebsite"])}" target="_blank" rel="noopener">Official Tour Site</a></div>' if t.get('tourWebsite') else '')))
     chips.append(('about', 'About'))
     more = related_tours(t)
     import datetime as _dt
     _until = HOLIDAY_TOURS.get(t['tourId'])
     _on = bool(_until) and _dt.date.today().isoformat() <= _until
-    kicker = '✦ Holiday concert season' if _on else 'Tour guide'
+    kicker = '✦ Holiday concert season' if _on else 'Tour Guide'
     more_html = ''.join(f'<a class="cx-tile" href="/tour/{x["tourId"]}"><span class="cx-tile-ic">{icon("mic", 18)}</span><span><b>{e(x["artist"])}</b><small>{e(x["tourName"])}</small></span></a>' for x in more)
-    if more: chips.append(('more', 'Also on the road'))
-    close_fine = ('Save your date in Concerto. The cast, the venue guide, and a show-day reminder stay with your show. Free on iPhone and Android.' if sh
-                  else 'Save your date in Concerto. The setlist, the venue’s rules, and a show-day reminder stay with your show. Free on iPhone and Android.')
+    if more: chips.append(('more', 'Also On The Road'))
+    close_fine = ('Save your date in Concerto for your venue guide, concert details and a personal evening plan. Free on iPhone and Android.' if sh
+                  else 'Save your date in Concerto for the setlist, venue essentials and a personal evening plan. Free on iPhone and Android.')
     return ('<main id="main-content" class="c-page cx">'
             # Same header as every other page: label, artist, tour, with a small photo on the right. No jump links.
             + f'<section class="c-hero c-hero-cream c-hero-page"><div class="c-wrap c-hero-inner"><nav class="c-crumbs" aria-label="Breadcrumb"><a href="/tours">Tours</a><span>/</span>{e(t["artist"])}</nav>'
             f'{eyebrow(kicker)}<h1>{e(t["artist"])}</h1><p class="c-lead">{e(t["tourName"])}</p><div class="c-venue-photo c-artist-photo cx-hphoto" data-artist="{e(t["artist"])}"></div></div></section>'
             + tour_dates_shell(t)
+            + '<section class="cx-sec cx-sec-tight"><div class="cx-wrap"><div class="c-venue-plan"><p class="c-eyebrow">Your Night · Free</p><h2 class="cx-h2">Your Show. Your Evening.</h2><p>Once you choose your concert, make the city part of your night. Save your date in Concerto for the venue guide, dining, travel and a personal plan.</p><div class="c-actions"><a class="c-btn c-btn-navy" href="/your-night">Explore Your Night</a><a class="c-link" href="/download">Get Concerto</a></div></div></div></section>'
             + f'<section class="cx-sec"><div class="cx-wrap cx-stack">{"".join(panels)}</div></section>'
-            + (f'<section class="cx-sec" id="more"><div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2">Also on the road</h2></div><div class="cx-tiles">{more_html}</div></div></section>' if more else '')
-            + close('Going To This Tour?', 'website-tour', close_fine) + '</main>')
+            + (f'<section class="cx-sec" id="more"><div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2">Also On The Road</h2></div><div class="cx-tiles">{more_html}</div></div></section>' if more else '')
+            + close('Make It Your Night.', 'website-tour', close_fine) + '</main>')
 
 def setlist_page(slug, s):
     t = next((x for x in TOURS if x['tourId'] == slug), None)
@@ -1319,61 +1343,65 @@ def ask_bar(home=False):
 
 def home():
     h = hero('From the Concert to the City', 'Your Concert Companion.',
-             f'Find your show, know what to expect, and make the whole evening yours. Free, with guides for {V_COPY} venues worldwide.',
+             f'From discovering your next show to planning the evening and remembering it afterward. Your Night brings the details together, with free guides for {V_COPY} venues worldwide.',
              ask_bar(home=True) + store_button('website-home') + '<a class="c-link" href="#how">How It Works</a>',
              [f'{V_COPY} venue guides', f'{N_T} tours', f'{N_S} setlists', 'Free on iPhone and Android'], 'cream', 'c-hero-home')
     # The homepage walks through all three apps the same way: a row of phones, a line under each,
-    # and a link to the page that goes deeper. The five Concerto steps are the same five as the
-    # app's Help screen and the App Store, so every place describes one journey.
+    # and a link to the page that goes deeper. The four Concerto stages are the same four as the
+    # app's Help screen, so every place describes one journey.
     def phones(items, extra=''):
         fig = ''.join(
             f'<figure><img src="{src}" width="657" height="1353" loading="lazy" alt="{e(alt)}"><figcaption>'
             + (f'<span class="c-shot-num">{n}</span>' if n else '') + f'<b>{e(t)}</b>' + (f'<span>{e(d)}</span>' if d else '') + '</figcaption></figure>'
             for n, src, alt, t, d in items)
         return f'<div class="c-appshots {extra}">{fig}</div>'
-    steps = [('home', 'Concerto Home on an iPhone, with the next saved show at the top', 'Find Your Show', 'Search an artist, a venue, or a city. Or open Near Me for what’s on around you.'),
-             ('tour', 'A tour page in Concerto with dates to save', 'Save It', 'Tap the bookmark and sign in with Apple.'),
-             ('pyn-night', 'Your Night in Concerto, laid out from dinner to the show', 'Your Night, Already Built', 'Your night is built when you save. Lock in the ride and dinner, or change anything.'),
-             ('after-show', 'A past show kept in Reprise inside Concerto, with a card to share', 'After The Show', 'Every show you go to is kept in Reprise, with a card of your photos, the setlist and your seat to share.'),
-             ('plus-home', 'Your Night with a Show Pass', 'Add Concerto+', 'Concerto tells you when to leave, checks your bag, and gets you out.')]
-    four_free = [('Your Night', 'Save a show and your night is built on one page: the ride, dinner near the doors, the bag rule, your seat, the setlist and the way home. Lock in each part, and choose which alerts you get.', '/features#your-night', 'How Your Night works'),
-                 ('Venues', e(f'Guides for {V_COPY} venues worldwide, checked against each venue’s official sources and dated. At four arenas, House Map shows every stand, restroom and entrance.'), '/venues', 'Browse venue guides'),
-                 ('Tours', e(f'Dates and the setlist for {N_T} tours, so you know the songs before the lights go down.'), '/tours', 'Browse tours and setlists'),
-                 ('Near Me', 'The concerts around you, night by night, with a guide to every venue.', '/near-me', 'See concerts near you')]
-    how = ('<section class="c-section c-white" id="how" data-reveal><div class="c-wrap"><div class="c-row-head">' + eyebrow('How to use Concerto')
-           + '<h2 class="c-h2">How Concerto Works.</h2><p class="c-body">Five steps. The first three take a minute.</p></div>'
-           + phones([(i + 1, fx_src(k), alt, t, d) for i, (k, alt, t, d) in enumerate(steps)], 'c-appshots-5')
-           + '<div class="c-freefour" id="what"><h3>Four Features, All Free.</h3><div class="c-points c-points-4">'
+    # The four stages of a concert. The same four lead the app's Help screen (app/help.tsx).
+    steps = [('home', 'Concerto Home on an iPhone, with the next saved show at the top', 'Discover', 'Explore artists, tours, venues and nearby concerts. Favorite the artists and venues you love, or ask Concerto about your show.'),
+             ('pyn-night', 'Your Night in Concerto, laid out from dinner to the show', 'Prepare', 'Save your show for Your Night, a suggested evening with dining, stays, transportation, venue essentials and the music. Confirm your own arrangements.'),
+             ('plus-home', 'Your Night on show day', 'Experience', 'On concert day, open your plan for timing, directions, venue essentials and your ticket details. Explore available Perks, with optional Concerto+ guidance.'),
+             ('after-show', 'A past show in Passport', 'Remember', 'Keep your concert history in Passport, rediscover the music in Medley and preserve your favorite moments in Reprise on iPhone.')]
+    four_free = [('Your Night', 'A personal plan from before the show to the journey home. Review and personalize each stop, with your venue essentials and concert details close at hand.', '/your-night', 'Explore Your Night'),
+                 ('Venues', e(f'Guides for {V_COPY} venues worldwide: bag rules, parking, entry and nearby places, checked against official sources and dated.'), '/venues', 'Explore Venues'),
+                 ('Tours & Setlists', e(f'Dates for {N_T} tours, current setlists where available, and music links. Find a show or favorite an artist.'), '/tours', 'Explore Tours'),
+                 ('Near Me', 'Discover upcoming concerts near a chosen location. In the app, explore places around a venue and add them to a saved evening.', '/near-me', 'Discover Nearby'),
+                 ('Ask Concerto', 'Ask about the venue, tour or show, with answers based on Concerto’s information. Free use has a daily allowance.', '/search', 'Ask Concerto'),
+                 ('Passport', 'Keep concert history, personal records and Your Year In Concerts together, free.', '/your-night#passport', 'Explore Passport'),
+                 ('Perks', 'Discover available hospitality benefits from clearly labeled Concerto Partners. A free account can access eligible offers.', '/perks', 'Explore Perks'),
+                 ('My Shows & Favorites', 'Keep upcoming concerts and the artists and venues you follow in one account.', '/features#prepare', 'Explore Features')]
+    how = ('<section class="c-section c-white" id="how" data-reveal><div class="c-wrap"><div class="c-row-head">' + eyebrow('The concert experience')
+           + '<h2 class="c-h2">How Concerto Works.</h2><p class="c-body">One connected experience, from finding a show to remembering it.</p></div>'
+           + phones([(i + 1, fx_src(k), alt, t, d) for i, (k, alt, t, d) in enumerate(steps)])
+           + '<div class="c-freefour" id="what"><h3>Everything You Need, Together.</h3><div class="c-points c-points-4">'
            + ''.join(f'<div><h3>{e(t)}</h3><p>{d}</p><a class="c-link" href="{href}">{e(label)}</a></div>' for t, d, href, label in four_free)
-           + '</div></div><div class="c-actions c-row-actions"><a class="c-link" href="/features">See every feature and how to use it</a><a class="c-link" href="/help">Help Center</a></div></div></section>')
+           + '</div></div><div class="c-actions c-row-actions"><a class="c-link" href="/features">Explore All Features</a><a class="c-link" href="/help">Help Center</a></div></div></section>')
     def sister_row(app, name, tone, title, lead, shots, label):
         return (f'<section class="c-section c-{tone}" id="{app}" data-reveal><div class="c-wrap"><div class="c-row-head">'
                 + f'<img class="c-applogo" src="/img/apps/{app}-wordmark.png" width="740" height="220" alt="{name}">' + eyebrow('By Concerto')
                 + f'<h2 class="c-h2">{title}</h2><p class="c-body">{lead}</p></div>'
                 + phones([(i + 1, f'/img/apps/{app}-{k}.webp', alt, t, d) for i, (k, alt, t, d) in enumerate(shots)])
                 + f'<div class="c-actions c-row-actions c-row-store">{app_store_slot(app, name)}<a class="c-link" href="/{app}">{label}</a></div></div></section>')
-    medley = sister_row('medley', 'Medley', 'cream', 'How Medley Works.', 'The quick way to see what an artist is playing on tour. Free.', [
+    medley = sister_row('medley', 'Medley', 'cream', 'How Medley Works.', 'Closer to the music. Explore setlists, contribute with other fans and find streams. Free on iPhone.', [
         ('home', 'The Medley home screen with setlists for saved shows', 'Find A Setlist', 'Search an artist, a tour or a song. The shows you saved in Concerto are at the top.'),
         ('setlist', 'A setlist in Medley with a Save To Apple Music button', 'Open It', 'Every song in order. Tap a song to open it in Apple Music or Spotify, or save the whole setlist as an Apple Music playlist.'),
         ('community', 'Setlists added and confirmed by fans in Medley', 'Add What They Played', 'Were you there? Add the setlist. Three fans who were there confirm it.'),
         ('streams', 'Fans streaming shows, listed in Medley', 'See Who Is Streaming', 'Fans streaming a show are listed by invitation. Each one opens on its own platform.')],
         'See Medley')
-    reprise = sister_row('reprise', 'Reprise', 'white', 'How Reprise Works.', 'Turn the photos from a show or a trip into an album, and an album into a card to share.', [
+    reprise = sister_row('reprise', 'Reprise', 'white', 'How Reprise Works.', 'Make the memories yours. Bring concert and travel photos together in albums, then create something personal to keep or share. Available on iPhone.', [
         ('home', 'The Reprise home screen with a concert album and a trip album', 'Start An Album', 'Choose your photos. Reprise files them under that show or trip.'),
         ('album', 'A concert album in Reprise with its date, venue, seat and photos', 'Open The Album', 'A show you saved in Concerto arrives with the artist, venue, seat and setlist filled in.'),
         ('studio', 'The Reprise card editor', 'Make A Card', 'Pick a layout, then change the photos, words and colors.'),
         ('finish', 'A finished Reprise card ready to share', 'Share Or Save', 'Send it to Instagram, TikTok or Messages, or keep it in Photos.')],
         'See Reprise')
-    passes = [('Concerto+', f'{PLUS_YEAR} a year', 'Concerto tells you when to leave, checks your bag, and gets you out. Includes Reprise+.', '/premium', 'Explore Concerto+'),
+    passes = [('Concerto+', f'{PLUS_YEAR} a year', 'Additional planning and concert-day guidance within Your Night. Includes Reprise+.', '/premium', 'Explore Concerto+'),
               ('Reprise+', 'Same membership', 'More lettering, stickers, and cards without the small Reprise line. Includes Concerto+.', '/reprise', 'See Reprise+'),
-              ('Show Pass', f'{PLUS_PASS} once', 'Everything in Concerto+ for one show. It also opens that show’s album in Reprise.', '/premium', 'How a Show Pass works'),
-              ('Album Pass', f'{PLUS_PASS} once', 'Everything in Reprise+ for one album. For a show, it also counts as that show’s Show Pass.', '/reprise', 'How an Album Pass works')]
+              ('Show Pass', f'{PLUS_PASS} once', 'Unlock supported Concerto+ services for one eligible show. It also unlocks that show’s album in Reprise.', '/premium', 'How a Show Pass works'),
+              ('Album Pass', 'Price shown in Reprise', 'Unlock Reprise+ features for one album. For a show, it also counts as that show’s Show Pass.', '/reprise', 'How an Album Pass works')]
     plus = ('<section class="c-section c-navy" id="memberships" data-reveal><div class="c-wrap"><div class="c-row-head">' + eyebrow('Memberships and passes')
             + '<h2 class="c-h2">A Little More<br>Peace Of Mind.</h2>'
-            '<p class="c-body">Venue guides, setlists, Your Night, Medley, and albums and cards in Reprise are free, always. One membership covers Concerto and Reprise.</p></div>'
+            '<p class="c-body">Venue guides, setlists, Your Night, Passport, Medley, and standard albums and cards in Reprise are free. One membership covers Concerto+ and Reprise+. Purchases currently available on iPhone.</p></div>'
             '<div class="c-passes">' + ''.join(f'<div class="c-pass"><h3>{e(t)}</h3><p class="c-pass-price">{e(pr)}</p><p>{e(d)}</p><a class="c-link" href="{href}">{e(label)}</a></div>' for t, pr, d, href, label in passes)
             + '</div></div></section>')
-    return '<main id="main-content" class="c-page">' + season_strip() + h + problem_section() + how + medley + reprise + plus + testimonials() + guide_index() + close() + '</main>'
+    return '<main id="main-content" class="c-page">' + season_strip() + h + how + plus + problem_section() + guide_index() + medley + reprise + testimonials() + close() + '</main>'
 
 
 # ---------------- 2.7: Your Night and Concerto+ ----------------
@@ -1397,25 +1425,25 @@ def your_night():
              'Save a show and bring the evening together, from dinner and getting there to the music and your way home. It is a suggested plan you can make your own. Reservations and rides are yours to confirm.',
              store_button('website-your-night', tone='white') + '<a class="c-link" href="#tabs">See a night</a>',
              ['Free in Concerto', 'Built when you save', 'Dinner to the ride home, in order'], 'navy')
-    setup = rows([('Your ticket', 'A screenshot fills in your seat. Or type it.', ''),
+    setup = rows([('Your ticket', 'Add your seat details manually or use a ticket screenshot when available.', ''),
                   ('Getting there', 'Driving, rideshare, transit, or walking, with the venue’s own pickup spot or garages.', ''),
                   ('Dinner, your bag, the way home', 'Pick a place nearby or add your own, with a time if you have a reservation. Check your bag against the rule, and say how you’re heading home. Skip anything.', '')])
     night = rows([('5:45 PM · Dinner nearby', 'When to leave and the walk to the venue. Tap for directions.', ''),
-                  ('6:30 PM · Doors open', 'Your bag against the rule, and the entrances.', ''),
+                  ('6:30 PM · Doors open', 'Published bag policy and entrance guidance.', ''),
                   ('Your seat', 'Section, row, and seat. One tap opens your ticket.', ''),
                   ('7:30 PM · The show', 'The setlist the tour has been playing.', ''),
-                  ('After · The way home', 'The venue’s pickup spot, Uber and Lyft, and with Concerto+, an Exit Plan timed to the last song.', '')])
+                  ('After · The way home', 'The venue’s pickup spot, Uber and Lyft, and with Concerto+, additional guidance for leaving the venue.', '')])
     tabs_sec = section('white', 'Your Night', 'The night, in order.',
-                       night + '<p class="c-note">Tap any stop to change it. Your plan is saved with the show.</p>', sid='tabs')
-    memory = ('<section class="c-section c-cream" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('After the show') +
-              '<h2 class="c-h2">Reprise.</h2>'
-              '<p class="c-body">Every show you go to is kept in Reprise. Concerto finds the photos you took there and puts them on a card with the artist, the date, the venue, and the setlist. Save it or share it.</p>'
-              '<p class="c-body">Reprise also keeps your totals: your shows, venues, artists, and cities.</p></div>'
-              '<p class="c-pull">Your photos.<br>The setlist.<br>Every show.</p></div></section>')
+                       night + '<p class="c-note">Tap a stop to personalize it. Review suggested changes before accepting them. Confirm your arrangements separately.</p>', sid='tabs')
+    memory = ('<section class="c-section c-cream" id="passport" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('After the show') +
+              '<h2 class="c-h2">Passport.</h2>'
+              '<p class="c-body">After a show, confirm you were there and it joins your Passport, your free concert history, with the setlist, your seat and your notes. On iPhone, Reprise turns the photos into an album and a card to share.</p>'
+              '<p class="c-body">Passport keeps your totals: your shows, venues, artists and cities. Eligible past shows dated before 2027 remain recorded unless you confirm attendance or mark them not attended. Cancelled and postponed shows are excluded.</p></div>'
+              '<p class="c-pull">The setlist.<br>Your seat.<br>Every show.</p></div></section>')
     ask = section('white', 'Concerto AI', 'Ask anything about your show.',
-                  '<p class="c-body">Every Your Night page has its own question bar. Concerto AI already knows the venue and the artist, so “Can I bring a portable charger?” gets an answer for your show, from the venue’s own rules.</p>', narrow=True)
+                  '<p class="c-body">Ask about your show, such as “Can I bring a portable charger?” Concerto AI uses the available venue and tour information. Check official guidance when details matter.</p>', narrow=True)
     free = ['Your Night for every show you save', 'Restaurants, hotels, and things to do near the venue', 'The setlist, weather, directions, parking, and rideshare',
-            'Your bag, checked against the venue’s rule', 'Show-day alerts, a notice if your show changes, and concerts near you each Friday', 'Reprise, with every show you’ve been to', '3 Concerto AI answers a day']
+            'Published venue bag policies', 'Show-day alerts, and concerts near you each Friday', 'Passport, your concert history', '3 Concerto AI answers a day']
     paid = ['Leave Time: when to leave, from the trip right now', 'Exit Plan', 'Bag Check', 'Re-plan My Night', '30 Concerto AI answers a day', 'More alerts: your Exit Plan and presale timing']
     cols = ('<div class="c-compare"><div><h3>Free</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in free) + '</ul></div><div class="c-compare-plus"><h3>Concerto+</h3><ul>'
             + ''.join(f'<li>{e(x)}</li>' for x in paid) + f'</ul><p class="c-body">{e(PLUS_PRICE_LINE)}</p><a class="c-link" href="/premium">About Concerto+</a></div></div>')
@@ -1427,46 +1455,46 @@ def premium():
              'Concerto+ brings additional planning and concert-day guidance to Your Night. Your Night stays free for every show you save. Concerto+ adds four tools for the day itself: Leave Time, Bag Check, Exit Plan and Re-plan My Night. A Show Pass turns them on for one show.',
              store_button('website-premium') + '<a class="c-link" href="#pricing">See pricing</a>',
              [f'{PLUS_PASS} Show Pass for one show', f'{PLUS_YEAR} a year for every show', 'Billed through the App Store'], 'gold')
-    compare = rows([('Free', 'Your night is built when you save a show: the ride, dinner near the doors, doors, your seat, the show and the way home. You lock in each part, choose your alerts, and Concerto tells you if the show changes.', ''),
-                    ('Concerto+', 'On show day Concerto tells you when to leave, from how long the trip is right then. It checks your bag from a photo, and alerts you before the last song with your way out. It can also suggest dining and transportation changes, which you review and approve before anything is updated.', '')])
+    compare = rows([('Free', 'Your night is built when you save a show: the ride, dinner near the doors, doors, your seat, the show and the way home. Review your plans, confirm your own arrangements and choose your alerts.', ''),
+                    ('Concerto+', 'On show day, Concerto+ offers departure guidance based on available travel estimates, a photo-based Bag Check against published venue rules, and an Exit Plan. It can also suggest dining and transportation changes, which you review and approve before anything is updated.', '')])
     feats = rows([('Before the show: Re-plan My Night', 'Explore a more personalized evening with suggested dining and transportation changes, thoughtfully arranged around your concert. Review the recommendations, keep the arrangements you’ve already made, and approve any changes before they’re added to Your Night.', ''),
-                  ('Leaving: Leave Time', 'On show day, Concerto checks how long the trip is from where you are to your dinner stop or the venue, and tells you when to leave. It checks again while Your Night is open, and alerts you ten minutes before. It needs your location, which is used for the trip and not saved.', ''),
+                  ('Leaving: Leave Time', 'On show day, Leave Time uses your location and available travel estimates to help you decide when to leave. Travel conditions can change; allow time for arrival and follow your own arrangements.', ''),
                   ('At the door: Bag Check', 'Take a photo of your bag and Concerto checks it against the venue’s published policy. It shows the rule it used, and the venue still makes the final call.', ''),
-                  ('The end of the night: Exit Plan', 'An alert about ten minutes before the last song, with your way out and where to meet your ride or find your car. Where a venue publishes its pickup spot, exits and lots, Concerto uses them.', ''),
+                  ('The end of the night: Exit Plan', 'Prepare for leaving the venue, including official pickup locations, exits and lots where available. Timing is guidance and may vary.', ''),
                   ('Anytime: More Concerto AI', '30 answers a day instead of 3, for every question about your show.', ''),
-                  ('Anytime: More alerts', 'Presale timing for the shows you saved, and your Exit Plan alert. The show-day alert, Time to Head Out, new dates for your favorite artists, the Reprise reminder, and This Weekend stay free.', '')])
+                  ('Anytime: More alerts', 'Presale timing for the shows you saved, and your Exit Plan alert. The show-day alert, the reminder two hours before the show, new dates for your favorite artists, the morning-after reminder, and This Weekend stay free.', '')])
     def pshot(k, alt):
         return f'<img class="c-fx-shot" src="{fx_src(k)}" width="{FX_W}" height="{FX_H}" alt="{e(alt)}" loading="lazy">'
     where = ('<section class="c-section c-navy c-fx-plusband" data-reveal><div class="c-wrap"><div class="c-fx-head">' + eyebrow('Where it lives')
              + '<h2 class="c-h2">Inside Your Night</h2><p class="c-lead">Open your show and each tool is on the page, next to the part of the night it helps with.</p></div>'
              + '<ul class="c-fx-tools">'
              + f'<li>{pshot("plus-planner", "Concerto+ Re-plan My Night")}<h3><span>Concerto+</span> Re-plan My Night</h3><p>Receive thoughtful suggestions for dining and transportation. Review each proposed change before updating your evening.</p></li>'
-             + f'<li>{pshot("plus-bag", "Concerto+ Bag Check")}<h3><span>Concerto+</span> Bag Check</h3><p>Take a photo of your bag and know before you leave if the venue allows it.</p></li>'
-             + f'<li>{pshot("plus-exit", "Concerto+ Exit Plan")}<h3><span>Concerto+</span> Exit Plan</h3><p>An alert before the last song, with your way out and where to meet your ride.</p></li>'
+             + f'<li>{pshot("plus-bag", "Concerto+ Bag Check")}<h3><span>Concerto+</span> Bag Check</h3><p>Compare a photo of your bag with the venue’s published policy. Venue staff make the final decision.</p></li>'
+             + f'<li>{pshot("plus-exit", "Concerto+ Exit Plan")}<h3><span>Concerto+</span> Exit Plan</h3><p>Prepare for the journey home using available exit and pickup guidance.</p></li>'
              + '</ul><div class="c-fx-add c-fx-add-dark">' + pshot('plus-locked', 'The Concerto+ page for one show, with Show Pass and the yearly plan')
              + '<div class="c-fx-ptext"><p class="c-eyebrow">See it before you buy</p><h3>What You Get, Up Front</h3><p>Tap any Concerto+ tool and one page shows what it adds to your night and what it costs: a Show Pass for that show, or Concerto+ for the year.</p></div></div></div></section>')
     pricing = ('<section class="c-section c-white" id="pricing" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('Pricing') +
-               '<h2 class="c-h2">Two ways in.</h2><p class="c-body">Try it on one show with a Show Pass. If you go to seven or more shows a year, the yearly plan costs less. Billed through the App Store. The yearly plan renews each year until you cancel in your Apple Account settings. The Show Pass is a one&#8209;time purchase. Concerto+ is on iPhone today and coming to Android; members who joined on iPhone can sign in on Android and keep it.</p></div>'
+               '<h2 class="c-h2">Two ways in.</h2><p class="c-body">Try it on one show with a Show Pass. If you go to seven or more shows a year, the yearly plan costs less. Billed through the App Store. The yearly plan renews each year until you cancel in your Apple Account settings. The Show Pass is a one&#8209;time purchase. Concerto+ purchases are currently available on iPhone. Existing members can sign in on Android to check their membership; availability of individual services may vary.</p></div>'
                f'<div class="c-prices"><div><b>{PLUS_PASS}</b><span>Show Pass: everything in Concerto+ for one show, through the morning after. It also opens that show’s album in Reprise</span></div><div><b>{PLUS_YEAR}</b><span>a year, for every show you save. Includes Reprise+</span></div></div></div></section>')
-    free = section('cream', 'Always free', '', '<p class="c-statement">Venue guides, places nearby, directions, the setlist, and your past shows in Reprise.<br>Never behind Concerto+.</p>', narrow=True)
-    return ('<main id="main-content" class="c-page">' + h + section('cream', 'Free or Concerto+', 'Your Night is the same page either way.', compare) + section('white', 'What is included', 'Concerto handles four moments of the night.', feats) + where + pricing + free
-            + close('Start With Your Night.', 'website-premium', 'Free on iPhone and Android. Concerto+ is on iPhone.') + '</main>')
+    free = section('cream', 'Always free', '', '<p class="c-statement">Venue guides, places nearby, directions, the setlist, and your concert history in Passport.<br>Never behind Concerto+.</p>', narrow=True)
+    return ('<main id="main-content" class="c-page">' + h + section('cream', 'Free or Concerto+', 'Your Night is the same page either way.', compare) + section('white', 'What is included', 'Thoughtful Assistance Throughout Your Night.', feats) + where + pricing + free
+            + close('Start With Your Night.', 'website-premium', 'Free on iPhone and Android. Concerto+ purchases on iPhone.') + '</main>')
 
 def about():
-    h = hero('About Concerto', 'The concert-night<br>companion.', 'Concerto makes concert nights easier, with what you need to know about the venue, the tour, and the city around it.',
+    h = hero('About Concerto', 'The Complete<br>Concert Experience.', 'Concerto brings concert discovery, venue intelligence and personal planning together, with a companion for each stage of the experience.',
              '', ['Founded 2025', 'Concerto LLC', 'Concerto, Reprise and Medley'], 'navy')
     founder = ('<section class="c-section c-white" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('Our story') + '<h2 class="c-h2">It started with<br>one night in Toronto.</h2></div>'
                '<div><p class="c-body">Our founder, Jayce Wells, had tickets to the Eras Tour in Toronto. Planning the night meant bouncing between Google, Apple Maps and OpenTable just to figure out what was around the stadium.</p>'
                '<p class="c-body">So he designed one app for the exact show you are going to. It started with every NFL, NBA and MLB stadium, entered by hand, and now covers more than 1,000 venues worldwide.</p>'
-               '<p class="c-body">Today you save a show and Concerto builds Your Night around it, with what you need to know about the venue and the tour, and what’s around you in the city. You can ask Concerto AI anything about your show. Afterward, the show is kept in Reprise with a card of your photos and the setlist.</p>'
+               '<p class="c-body">Today you save a show and Concerto builds Your Night around it, with what you need to know about the venue and the tour, and what’s around you in the city. You can ask Concerto AI anything about your show. Afterward, Passport keeps your concert history. Reprise on iPhone is the dedicated place to turn your photos into albums and personal keepsakes.</p>'
                '<div class="c-actions"><a class="c-link" href="/features#your-night">See Your Night</a><a class="c-link" href="/founder">Read Jayce&#8217;s letter</a></div></div></div></section>')
     family = ('<section class="c-section c-cream" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('The family') + '<h2 class="c-h2">One Account,<br>Three Apps.</h2></div>'
-              '<div><p class="c-body">Concerto is the night itself. Two more apps from the same founder cover what comes around it, and one account works in all three.</p>'
+              '<div><p class="c-body">Concerto is the concert experience. Medley is the music. Reprise is the creative memories. One account connects the three apps; Medley and Reprise are available on iPhone.</p>'
               '<p class="c-body"><b>Reprise</b> turns the photos from a show or a trip into an album and a card to share. <b>Medley</b> is the quick way to see what an artist is playing on tour, with setlists added by fans and fans streaming shows.</p>'
               '<div class="c-actions"><a class="c-link" href="/reprise">Reprise</a><a class="c-link" href="/medley">Medley</a></div></div></div></section>')
     asks = ('<section class="c-section c-cream" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('What fans ask') + '<h2 class="c-h2">The same questions,<br>before every show.</h2></div>'
             '<div><p class="c-body"><b>What bag can I bring? Where do I park? When do doors open? What will they play? Where should we eat?</b></p>'
-            '<p class="c-body">Fans ask these before every concert, and the answers are usually spread across a venue’s website, a map, a setlist site and a few tabs of restaurants. Concerto answers all of them for the exact venue and tour, on one page, and Concerto AI answers them in a sentence.</p>'
+            '<p class="c-body">Fans ask these before every concert, and the answers are usually spread across a venue’s website, a map, a setlist site and a few tabs of restaurants. Concerto answers all of them for the exact venue and tour, on one page, and Concerto AI helps guests find answers from available information.</p>'
             '<p class="c-body">Fans are already searching for these answers, and Google is sending them to Concerto. Once a fan knows what they can bring, the next thing they decide is where to eat and where to stay, so the same page answers that too.</p>'
             '<div class="c-actions"><a class="c-link" href="/search">Ask Concerto a question</a></div></div></div></section>')
     facts = [('Founded', 'March 2025'), ('Company', 'Concerto LLC'), ('Apps', 'Concerto, Reprise and Medley'), ('Coverage', f'{V_COPY} venues worldwide')]
@@ -1524,7 +1552,7 @@ def founder():
       + P(f"It is working. Concerto now shows up in Google about {PROOF_DAY} times a day, ten times as often as in July, and in one weekend this November Google sent more than 1,000 visits to the site.")
       + H('What does Concerto do today?')
       + P(f"Today Concerto covers more than 1,000 venues worldwide, from college arenas to stadiums and clubs across North America, the U.K. and Europe. Every guide is researched from the venue&#8217;s own official sources and dated, because the night deserves accuracy. It&#8217;s still built by one person.")
-      + P("Concerto also does more than it did a year ago. Save a show and Your Night puts the bag rule, doors, parking and the ride home in one place, with a reminder on the morning of the show. Tour pages show the setlist each tour has been playing. And at Madison Square Garden, Crypto.com Arena, American Airlines Center and Scotiabank Arena, House Map shows every food stand, restroom and entrance by section, with more arenas on the way.")
+      + P("Concerto also does more than it did a year ago. Save a show and Your Night brings venue essentials, dining, travel, the music and the journey home into a personal plan. Passport keeps the concert history afterward. Tour pages show the setlist each tour has been playing. And at Madison Square Garden, Crypto.com Arena, American Airlines Center and Scotiabank Arena, House Map shows every food stand, restroom and entrance by section, with more arenas on the way.")
       + P("The response from first-time users has been the same almost every time: it&#8217;s a really helpful tool. That&#8217;s the whole point. Concerto should make the night easier, not give you one more thing to figure out.")
       + H('Why are there three apps now?')
       + P('This fall Concerto became a family of three. <a href="/reprise">Reprise</a> turns the photos from a show or a trip into an album and a card to share. <a href="/medley">Medley</a> is the quick way to see what an artist is playing on tour. One account works in all three, so a show you save in Concerto is already waiting in the other two.')
@@ -1558,7 +1586,7 @@ def press():
     facts = [('Company', 'Concerto LLC'), ('Founder', 'Jayce Wells'), ('Founded', 'March 2025'), ('Product', 'Concerto for iPhone and Android, and concertocity.com'), ('Sister apps', 'Reprise (photo albums and cards) and Medley (setlists and streams), on the same account'), ('Coverage', f'{V_COPY} venues worldwide, {N_T} tours'), ('Pricing', f'Free. Concerto+ is {PLUS_YEAR} a year and includes Reprise+, or {PLUS_PASS} for one show'), ('Partners', 'Restaurants $99 a month, hotels $299 a month'), ('Search reach', f'About {PROOF_DAY} Google search appearances a day ({PROOF_AS_OF})'), ('Independence', 'Independent from artists, venues, teams, and promoters')]
     fact_list = '<dl class="c-facts-list">' + ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in facts) + '</dl>'
     boiler = ('<section class="c-section c-white" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('Company background') + '<h2 class="c-h2">What Concerto does.</h2></div><div>'
-              '<p class="c-body">A concert companion for fans who already have a ticket, on iPhone, Android and the web, founded by Jayce Wells in 2025. Fans save a show and Concerto builds Your Night: the venue’s policies, the tour and setlist, and restaurants and hotels nearby. Concerto AI answers fans’ questions about their show from Concerto’s own venue guides. After the show, it is kept in Reprise with a card of their photos and the setlist.</p>'
+              '<p class="c-body">A concert companion for discovery, planning and the concert experience, on iPhone, Android and the web, founded by Jayce Wells in 2025. Fans save a show and Concerto builds Your Night: the venue’s policies, the tour and setlist, and restaurants and hotels nearby. Concerto AI answers fans’ questions about their show from Concerto’s own venue guides. After the show, Passport keeps the concert record, while Reprise on iPhone helps fans create albums and cards from their photos.</p>'
               '<p class="c-body">Concerto has two sister apps on the same account: Reprise, which turns the photos from a show or a trip into an album and a card to share, and Medley, for setlists and fans streaming shows.</p>'
               '<p class="c-body">Concerto is free. Concerto+ adds Leave Time, Exit Plan, Bag Check, and Re-plan My Night, and includes Reprise+. Through Concerto Partners, restaurants and hotels near a venue can appear first in its Nearby rows, always labeled Concerto Partner.</p>'
               f'<p class="c-body">Fans are searching for these answers: Concerto shows up in Google about {PROOF_DAY} times a day, ten times as often as in July.</p>'
@@ -1584,11 +1612,11 @@ def investors():
     h = hero('Investors', 'The product is built.<br>Next is growth.', 'Concerto makes concert nights easier, with what fans need to know about the venue, the tour, and the city around it. We welcome people who know live music, hospitality, and consumer products.',
              '<a class="c-btn c-btn-navy" href="/contact?topic=investor">Contact the founder</a>', ['Founder-led', 'Since 2025'], 'navy')
     today = ('<section class="c-section c-white" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('The company today') + '<h2 class="c-h2">Built around one fan experience.</h2></div><div>'
-             '<p class="c-body">Venue guidance, tour information, nearby discovery, and planning, around one saved show, with Concerto AI to answer fans’ questions about it. The app and website are built, and two sister apps share its account: Reprise for photos after the show, and Medley for setlists.</p>'
+             '<p class="c-body">Venue intelligence, tour information, nearby discovery and personal planning, built around the concert experience, with Concerto AI for questions and Passport for the concert record. The app and website are built, and two sister apps share its account: Reprise for photos after the show, and Medley for setlists.</p>'
              '<p class="c-body">Concerto makes money two ways. Concerto+ is ' + PLUS_PRICE_LINE[:-1] + ', and adds Leave Time, Exit Plan, Bag Check, and Re-plan My Night. The same membership covers Reprise+. Concerto Partners lets restaurants and hotels near a venue come first in its Nearby rows, at $99 and $299 a month.</p><div class="c-actions"><a class="c-link" href="/partners">Concerto Partners</a></div></div></div></section>')
     who = ('<section class="c-section c-cream" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('The founder') + '<h2 class="c-h2">Built by one person.</h2></div><div>'
            '<p class="c-body">Jayce Wells started designing Concerto at 21 and founded the company at 22. His background is in marketing, not software. In 2026 he took the product back from an outside developer, rebuilt it himself, and then launched two more apps on the same account.</p>'
-           f'<p class="c-body">Concerto, Reprise, Medley and a website with a guide to each of {V_COPY} venues were built, and are run, by one person, with no agency and no engineering payroll. Help goes into growth, not into finishing the product.</p>'
+           f'<p class="c-body">Concerto, Reprise, Medley and a website with a guide to each of {V_COPY} venues were built, and are run, by one person, with no agency and no engineering payroll. The next opportunity is expanding distribution and deepening the guest experience.</p>'
            '<div class="c-actions"><a class="c-link" href="/founder">Read Jayce&#8217;s letter</a></div></div></div></section>')
     demand = ('<section class="c-section c-white" data-reveal><div class="c-wrap c-split"><div>' + eyebrow('The demand') + '<h2 class="c-h2">Fans are already<br>asking these questions.</h2></div><div>'
               '<p class="c-body">Before a show, fans search for the bag policy, parking, door times and the setlist. Google is sending those searches to Concerto’s venue and tour guides, and Concerto is still new, so it is climbing in the results every month.</p>'
@@ -1624,7 +1652,7 @@ STEPS = [('Step one', 'Tell us the fit.', 'Share your business, audience, locati
 def partners_hub():
     """Concerto Partners: a restaurant or hotel leads the Nearby row for its venue in the app,
     leads the same row on the venue page online, and is suggested first by Concerto AI and when Concerto plans a fan’s night.
-    An optional Perk adds a gold star; tapping it shows the offer. Venues by conversation."""
+    An optional Perk adds a star; tapping it shows the offer. Venues by conversation."""
     h = hero('Concerto Partners', 'Welcome Concertgoers<br>To Your Business.',
              'Connect with guests as they plan the evening around their concert. When fans save a show, Concerto shows them restaurants, hotels, and things to do near the venue, and paid partners are listed first.',
              '<a class="c-btn c-btn-navy" href="/partners/restaurants#join">For Restaurants</a><a class="c-btn c-btn-line" href="/partners/hotels#join">For Hotels</a>',
@@ -1634,7 +1662,7 @@ def partners_hub():
         ('First in Nearby Restaurants or Nearby Hotels.', 'Your place leads the row for your venue in the Concerto app, on the venue’s page and in Your Night for every show there. With more than one partner at a venue, the order rotates daily.', ''),
         ('First on the website and in answers.', 'Your place also leads its Nearby row on your venue’s page on concertocity.com, with its photo, and Concerto AI and Re-plan My Night suggest it first when fans ask where to eat or stay.', ''),
         ('The same card as every place around you.', 'Your photo from your Google listing, your price, and your distance from the venue. Tapping it opens directions.', ''),
-        ('An optional Perk.', 'Add an offer, like a free dessert on show nights. A gold star appears on your card, and signed-in fans tap it to see the offer.', '')]))
+        ('An optional Perk.', 'Add an offer, like a free dessert on show nights. A star appears on your card, and signed-in fans tap it to see the offer.', '')]))
     how = section('cream', 'How it works', 'Three steps.', rows([
         ('Pick your venue.', 'Search for your restaurant or hotel near any of Concerto’s 1,000+ venues worldwide. Your address, location, and photo fill in from Google.', ''),
         ('Add an offer if you want one.', 'Optional. Add an offer and your reservation or booking link. Fans who tap your star see the offer and can go straight to your link.', ''),
@@ -1703,25 +1731,25 @@ def contact_page(form_html):
 
 # ----- product and utility -----
 def near_me():
-    h = hero('Near Me', 'Concerts near you<br>this week.', 'Music shows in the next seven days, with the venue guide for each one.<br>Change the city to look somewhere else.',
+    h = hero('Near Me', 'Concerts near you<br>this week.', 'Explore music shows in the next seven days and their venue guides. Change the city to look somewhere else. In the Concerto app, Places also explores dining, hotels and things to do near a venue.',
              store_button('website-near-me', tone='white'), ['Venue guides linked'], 'navy')
     live = ('<section class="c-section c-white c-live" data-live-near aria-labelledby="near-h"><div class="c-wrap">'
             '<p class="c-eyebrow">This week</p><h2 class="c-h2 c-h2-sm" id="near-h">Shows near <span data-live-city>you</span></h2>'
             '<p class="c-body" data-live-sub>Music shows in the next seven days, sorted by date.</p>'
             '<form class="c-live-form" data-live-form role="search"><label class="c-sr" for="near-city">City</label>'
-            '<input id="near-city" type="search" placeholder="Try another city" autocomplete="address-level2"><button type="submit">Show shows</button></form>'
+            '<input id="near-city" type="search" placeholder="Try another city" autocomplete="address-level2"><button type="submit">Find Shows</button></form>'
             '<div class="live-rail" data-live-rail aria-live="polite"><div class="live-skeleton"></div><div class="live-skeleton"></div><div class="live-skeleton"></div><div class="live-skeleton"></div></div>'
             '<noscript><p class="c-body">Turn on JavaScript to see shows near you, or open Near Me in Concerto.</p></noscript>'
             '<p class="c-qa-note">Tap a show to open it in Concerto, or open its venue guide for bag rules, doors, and parking.</p></div></section>')
     r = rows([('Find a show.', 'See what is on near you, by date.', '<a class="c-link" href="/tours">Browse tours</a>'),
-              ('Save it.', 'A saved show gets Your Night: the venue’s rules, the setlist, and rideshare pickup on one page, plus a reminder on show day.', '<a class="c-link" href="/features#your-night">How Your Night works</a>'),
-              ('Know the venue.', 'Every venue guide is researched from official sources and dated.', '<a class="c-link" href="/venues">Browse venues</a>')])
+              ('Save it.', 'Save your concert in the app for Your Night: a suggested evening with the venue’s rules, the setlist, dining and transportation.', '<a class="c-link" href="/features#your-night">How Your Night works</a>'),
+              ('Know the venue.', 'Every venue guide is researched from official sources and dated.', '<a class="c-link" href="/venues">Browse venues</a>'), ('Explore Places In The App.', 'Choose a venue in Near Me to find dining, hotels and things to do. Add a place to Your Night when you have an upcoming saved show there.', '<a class="c-link" href="/download">Get Concerto</a>')])
     return '<main id="main-content" class="c-page">' + h + live + section('cream', 'How it works', 'From a show near you to Your Night.', r) + close() + '</main>'
 
 def perks_page():
-    h = hero('Concerto Perks', 'Something extra<br>for your night.', 'Benefits from Concerto Partners, with the details to use them.<br>Availability depends on the venue, tour, and dates.', '', ['Offered by Concerto Partners', 'Always labeled'], 'gold')
+    h = hero('Concerto Perks', 'Something extra<br>for your night.', 'Discover available benefits from Concerto Partners, with the details to use them. Eligible signed-in guests can access Perks with a free account. Availability depends on the offer, venue, tour and dates.', '', ['Offered by Concerto Partners', 'Always labeled'], 'gold')
     live = section('white', 'Available Perks', 'What is on right now.', '<div class="c-perks" data-live-perks aria-live="polite"><p class="c-body">Loading current partner benefits…</p><noscript><p class="c-body">Enable JavaScript to check current availability, or open Concerto.</p></noscript></div>')
-    before = section('cream', 'Before you use one', 'Know what is included.', '<p class="c-body">Read the redemption instructions, dates, and conditions before you go.<br>Perks come from Concerto Partners, always labeled.</p>', narrow=True)
+    before = section('cream', 'Before you use one', 'Know what is included.', '<p class="c-body">Read each offer’s eligibility, dates, conditions and redemption instructions. Paid partner listings are clearly labeled; not every partner has an active Perk.</p>', narrow=True)
     return '<main id="main-content" class="c-page">' + h + live + before + close() + '</main>'
 
 def search_page():
@@ -1791,7 +1819,7 @@ def download_page():
     actions = (f'<div class="c-close-row c-dl-row">{store_button("website-download")}'
                '<img class="c-qr" src="/img/download-qr.png" width="120" height="120" alt="QR code: download Concerto for iPhone or Android"></div>'
                '<p class="c-dl-fine">On a computer? Point your phone camera at the code.</p>')
-    return simple('Download', 'Concerto is free on<br>iPhone and Android.', 'Venue guides, tour dates and setlists, and your whole show night on one page.', actions)
+    return simple('Download', 'Concerto is free on<br>iPhone and Android.', 'Discover concerts, explore venue guides and setlists, plan your evening with Your Night and keep your concert history in Passport.', actions)
 
 # ----- the sister apps: one page each, "by Concerto" -----
 # Each page says what the app is, links to it, and carries that app's privacy notes (and, for
@@ -2034,8 +2062,8 @@ def build():
     legacy = {f: (ROOT / f).read_text() for f in ['help.html', 'faq.html', 'privacy.html', 'terms.html', 'contact.html', 'partner-venues.html', 'partner-restaurants.html', 'partner-hotels.html', 'partner-artists.html']}
     form_of = lambda f: re.search(r'<form.*?</form>', legacy[f], re.S).group(0)
     rewrite('index.html', home()); rewrite('your-night.html', your_night()); rewrite('premium.html', premium());
-    set_head('your-night.html', 'Your Night | Your Whole Show on One Page | Concerto', 'Save a concert and Concerto builds one page for that night: the venue, the tour, the city around it, and your photos in Reprise afterward. Free on iPhone and Android.')
-    set_head('premium.html', 'Concerto+ | Make Your Night Live', 'Your Night is free. With Concerto+, Concerto tells you when to leave, checks your bag, and gets you out after the show. $29.99 a year, or a $4.99 Show Pass for one show.',
+    set_head('your-night.html', 'Your Night | Your Whole Show on One Page | Concerto', 'Plan a saved concert with Your Night: venue essentials, nearby dining, transportation, the music and the journey home. Free on iPhone and Android.')
+    set_head('premium.html', 'Concerto+ | Make Your Night Live', 'Your Night is free. Concerto+ adds departure guidance, Bag Check, Exit Plan and personalized planning. $29.99 a year or $4.99 for one show.',
              [{'@type': 'Offer', 'price': '29.99', 'priceCurrency': 'USD', 'url': 'https://concertocity.com/premium', 'name': 'Yearly'},
               {'@type': 'Offer', 'price': '4.99', 'priceCurrency': 'USD', 'url': 'https://concertocity.com/premium', 'name': 'Show Pass'}])
     set_head('index.html', 'Concerto | Your Concert Night, on One Page', 'Concerto makes concert nights easier: guides to 1,000+ venues worldwide, tour dates and setlists, and things to do around every show. Free on iPhone and Android.')
@@ -2063,7 +2091,7 @@ def build():
     for k, s in LIVE.items(): rewrite(f'setlist/{k}.html', setlist_page(k, s))
     build_area_pages()
     build_blog()
-    ensure_page('features.html', 'Concerto Features: Your Night, Venues, Tours, Near Me', 'Every Concerto feature and how to use it: Your Night, venue guides, tours and setlists, Near Me, and Concerto+ with Leave Time, Exit Plan and Bag Check.', '/features')
+    ensure_page('features.html', 'Concerto Features: Your Night, Venues, Tours, Near Me', 'Discover concerts, explore venue guides, plan Your Night, find nearby places, keep your Passport and explore Concerto+ concert-day guidance.', '/features')
     rewrite('features.html', features())
     _f = (ROOT / 'features.html').read_text()
     (ROOT / 'features.html').write_text(re.sub(re.escape(HEADER_START) + r'.*?<!-- CONCERTO_CHROME_HEADER_END -->', lambda _: header_html('/features'), _f, flags=re.S))
@@ -2097,8 +2125,8 @@ def build():
         rewrite(f'{k}.html', partner_page(k, form_of(f'{k}.html')))
     rewrite('contact.html', contact_page(form_of('contact.html')))
     rewrite('near-me.html', near_me()); rewrite('search.html', search_page())
-    rewrite('help.html', doc_page(legacy['help.html'], 'Help Center', 'Answers, in plain terms.', 'How Concerto works, in the order you’ll use it: find a show, save it, use Your Night, after the show, and Concerto+ when you want more.'))
-    rewrite('faq.html', doc_page(legacy['faq.html'], 'FAQ', 'Questions, answered.', 'What Concerto is, what stays free, how Your Night and Concerto AI work, what Concerto+ adds, and how Concerto Partners works.'))
+    rewrite('help.html', doc_page(legacy['help.html'], 'Help Center', 'Answers, in plain terms.', 'How Concerto works: Discover, Prepare, Experience and Remember. Find answers about membership, partners and your account.'))
+    rewrite('faq.html', doc_page(legacy['faq.html'], 'FAQ', 'Questions, answered.', 'Find answers about discovery, Your Night, venue guides, Passport, Concerto+, Partners and Perks.'))
     rewrite('privacy.html', doc_page(legacy['privacy.html'], 'Legal', 'Privacy Policy.', 'What we collect, why, and the controls you have over it.', 'white', True))
     rewrite('terms.html', doc_page(legacy['terms.html'], 'Legal', 'Terms of Service.', 'The rules for using Concerto, in plain sections.', 'white', True))
     # Hand-built in Oct 2026 (paid-partner welcome after Stripe checkout): copied in as written.
@@ -2112,7 +2140,7 @@ def build():
     _n = (ROOT / 'night.html').read_text()
     (ROOT / 'night.html').write_text(_n.replace('index,follow,max-image-preview:large', 'noindex,follow'))
     rewrite('night.html', night_page())
-    rewrite('404.html', simple('Error 404', 'We Couldn’t Find<br>That Page', f'The page you are looking for does not exist or has moved. Everything else is still here, including guides for {V_COPY} venues worldwide.', '<a class="c-btn c-btn-navy" href="/">Return Home</a><a class="c-link" href="/venues">Venue Guides</a><a class="c-link" href="/search">Search</a>'))
+    rewrite('404.html', simple('Error 404', 'This Page Left<br>Before The Encore.', f'The page you are looking for does not exist or has moved. Everything else is still here, including guides for {V_COPY} venues worldwide.', '<a class="c-btn c-btn-navy" href="/">Return Home</a><a class="c-link" href="/venues">Venue Guides</a><a class="c-link" href="/search">Search</a>'))
     print(f'V8.1 site written: {N_V} venues, {N_T} tours, {len(LIVE)} setlists, and every company, partner, support, and legal page')
 
 

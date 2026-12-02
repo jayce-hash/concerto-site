@@ -10,10 +10,22 @@ def js_str(m):
     raw = m
     return json.loads('"' + raw.replace('\\\'', "'").replace('"', '\\"') + '"') if raw is not None else ''
 
+# Shared lines the app keeps in src/lib/copy.ts and drops into an answer as ${NAME}.
+_copy = Path(sys.argv[1], 'src/lib/copy.ts')
+CONSTS = {m.group(1): js_str(m.group(3)) for m in re.finditer(r"export const (\w+)\s*=\s*(['\"])((?:\\.|(?!\2).)*)\2", _copy.read_text())} if _copy.exists() else {}
+
 def strings(block, key):
+    """Every `key:` value in order. Three forms are read: a plain string, a string chosen by
+    platform (`condition ? 'iPhone text' : 'other'`, where the website uses the first), and a
+    template that drops in a shared line. Skipping any of them used to shift every later answer
+    in the section onto the wrong question."""
     out = []
-    for m in re.finditer(key + r":\s*(['\"])((?:\\.|(?!\1).)*)\1", block):
-        out.append(js_str(m.group(2)))
+    pat = key + r":\s*(?:[A-Za-z_][\w.]*\s*\?\s*)?(?:(['\"])((?:\\.|(?!\1).)*)\1|`((?:\\.|[^`])*)`)"
+    for m in re.finditer(pat, block):
+        if m.group(3) is not None:
+            out.append(re.sub(r'\$\{(\w+)\}', lambda x: CONSTS[x.group(1)], m.group(3)))
+        else:
+            out.append(js_str(m.group(2)))
     return out
 
 journey_block = src[src.index('export const JOURNEY'):src.index('const SECTIONS')]
@@ -27,7 +39,7 @@ sections = []
 for part in re.split(r"\n  \{\n    title:", sec_block)[1:]:
     title = js_str(re.match(r"\s*(['\"])((?:\\.|(?!\1).)*)\1", part).group(2))
     qs, as_ = strings(part, 'q'), strings(part, 'a')
-    if title == 'Partners and Perks' and not partners_visible: continue
+    if title.lower() == 'partners and perks' and not partners_visible: continue
     sections.append((title, list(zip(qs, as_))))
 
 e = lambda t: html.escape(t, quote=False).replace("'", '&#8217;')
@@ -42,7 +54,8 @@ h = p.read_text()
 start = h.index('<div class="c-wrap c-doc">') + len('<div class="c-wrap c-doc">')
 end = h.rindex('</div></section></main>')
 h = h[:start] + body + h[end:]
-h = h.replace('<p class="c-lead">How Concerto works, from saving your first show to Your Night, Concerto+, and account controls.</p>',
-              '<p class="c-lead">How Concerto works, in the order you&#8217;ll use it: find a show, save it, use Your Night, keep the night, and Concerto+ when you want more.</p>')
+h = re.sub(r'<p class="c-lead">How Concerto works[^<]*</p>', '<p class="c-lead">How Concerto works, in the order of a concert: Discover, Prepare, Experience and Remember.</p>', h, count=1)
+# Every question must have its answer, in the same order as the app.
+assert all(len(re.findall(r"\n      \{ q:", part)) == len(strings(part, 'a')) for part in re.split(r"\n  \{\n    title:", sec_block)[1:]), 'a Help answer could not be read; the page would pair questions with the wrong answers'
 p.write_text(h)
 print(f'help.html: {len(journey)} steps, {len(sections)} sections, {sum(len(x) for _, x in sections)} answers')
