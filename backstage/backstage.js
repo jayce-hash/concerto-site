@@ -320,17 +320,17 @@
 
   // ---------- Loading and routing ----------
   // Every data change that reached the site, whoever made it: edits published here, and
-  // direct updates (Claude's research runs). Read from the site's public change history.
+  // direct updates (Claude's research runs). Read from the site's change history, through Backstage's own sign-in.
   function loadUpdates() {
-    return fetch('https://api.github.com/repos/' + REPO + '/commits?per_page=60', { headers: { Accept: 'application/vnd.github+json' } })
-      .then(function (r) { return r.ok ? r.json() : []; })
+    return api('/backstage?op=updates')
+      .then(function (r) { return (r && r.commits) || []; })
       .then(function (rows) {
         S.updates = (rows || []).map(function (c) {
-          var msg = (c.commit && c.commit.message) || '', first = msg.split('\n')[0];
+          var msg = c.message || '', first = msg.split('\n')[0];
           var m = /^(Data|Backstage):\s*(.+)$/.exec(first);
           if (!m) return null;
           var detail = msg.split('\n').slice(1).filter(function (l) { return l.trim() && !/^(Co-Authored-By|Claude-Session|Published by|- )/.test(l.trim()); })[0] || '';
-          return { title: m[2].charAt(0).toUpperCase() + m[2].slice(1), detail: detail.trim(), who: m[1] === 'Backstage' ? 'Backstage' : 'Claude', when: c.commit.author && c.commit.author.date };
+          return { title: m[2].charAt(0).toUpperCase() + m[2].slice(1), detail: detail.trim(), who: m[1] === 'Backstage' ? 'Backstage' : 'Claude', when: c.date };
         }).filter(Boolean);
       }).catch(function () { S.updates = S.updates || []; });
   }

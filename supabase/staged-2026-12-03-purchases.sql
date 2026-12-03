@@ -1,6 +1,8 @@
 -- Concerto, Reprise and Medley: purchase and account protection. Staged Dec 3 2026.
 --
--- NOT YET RUN. Run it in the Supabase SQL Editor, one part at a time, only when told to.
+-- BOTH PARTS WERE RUN in the Supabase SQL Editor on Dec 3 2026 (PART 2 first, then PART 1), and
+-- checked afterwards: the rule blocks a phone's change, 2 members unchanged, 8 columns on show_passes.
+-- Kept here as the record of what was run. Safe to run again; every statement is repeatable.
 -- It adds three columns, one index and two triggers. It deletes nothing, rewrites no
 -- existing row, and revokes no pass or membership.
 --

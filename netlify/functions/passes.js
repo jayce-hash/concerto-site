@@ -14,7 +14,7 @@
 // show afterwards. A refunded pass is not returned.
 //
 // "ready" is false until the database has a place for the show (supabase/staged-2026-12-03-
-// purchases.sql, PART 1) and REVENUECAT_SECRET_API_KEY is set. Until then the apps carry on
+// purchases.sql, PART 1) and the two RevenueCat settings are in Netlify. Until then the apps carry on
 // exactly as they did before.
 
 const { createClient } = require('@supabase/supabase-js');
@@ -24,23 +24,59 @@ const PASS_LIMIT_MS = 730 * 86400000; // as in the RevenueCat webhook
 const isPassProduct = (id) => /show|album_pass/i.test(String(id || ''));
 const kindOf = (id) => (/album_pass/i.test(String(id || '')) ? 'album' : 'show');
 
+// RevenueCat's REST API v2, with a read-only key. Needs two settings in Netlify:
+//   REVENUECAT_SECRET_API_KEY   a V2 secret key with read access to customer information and
+//                               to the product list, and nothing else
+//   REVENUECAT_PROJECT_ID       the project's id (the "proj..." in the dashboard address)
+const RC = 'https://api.revenuecat.com/v2';
+const rcReady = () => Boolean(process.env.REVENUECAT_SECRET_API_KEY && process.env.REVENUECAT_PROJECT_ID);
+async function rcList(path) {
+  const key = process.env.REVENUECAT_SECRET_API_KEY;
+  const project = process.env.REVENUECAT_PROJECT_ID;
+  const out = [];
+  let url = `${RC}/projects/${encodeURIComponent(project)}${path}`;
+  for (let page = 0; url && page < 5; page += 1) {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
+    // A customer RevenueCat has never seen has bought nothing.
+    if (res.status === 404) return out;
+    if (!res.ok) throw new Error(`RevenueCat said ${res.status}`);
+    const body = await res.json();
+    if (Array.isArray(body.items)) out.push(...body.items);
+    const next = typeof body.next_page === 'string' && body.next_page ? body.next_page : '';
+    url = next ? (next.startsWith('http') ? next : `https://api.revenuecat.com${next.startsWith('/v2') ? '' : '/v2'}${next}`) : '';
+  }
+  return out;
+}
+// RevenueCat's own product ids, mapped to the store's ("concerto_show_pass"). Kept for the life
+// of the function instance; the product list changes a few times a year.
+let productNames = null;
+async function storeProductId(id) {
+  if (!productNames) {
+    const map = new Map();
+    for (const p of await rcList('/products?limit=100')) if (p && p.id) map.set(String(p.id), String(p.store_identifier || ''));
+    productNames = map;
+  }
+  return productNames.get(String(id)) || '';
+}
+const ms = (v) => (typeof v === 'number' ? v : Date.parse(v));
+
 /** This person's pass purchases, as RevenueCat holds them. Null when it cannot be asked. */
 async function purchasesAtRevenueCat(userId) {
-  const key = process.env.REVENUECAT_SECRET_API_KEY;
-  if (!key) return null;
+  if (!rcReady()) return null;
   try {
-    const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${key}` } });
-    if (!res.ok) return null;
-    const all = ((await res.json()).subscriber || {}).non_subscriptions || {};
+    const who = `/customers/${encodeURIComponent(userId)}`;
+    // A pass is sold as a one-time purchase or as a non-renewing subscription, depending on how
+    // the store product was set up, so both lists are read and judged by the product alone.
+    const [bought, subscribed] = await Promise.all([rcList(`${who}/purchases?limit=100`), rcList(`${who}/subscriptions?limit=100`)]);
     const out = [];
-    for (const [productId, list] of Object.entries(all)) {
-      if (!isPassProduct(productId) || !Array.isArray(list)) continue;
-      for (const t of list) {
-        // The webhook records the store's transaction id; RevenueCat's own id is the fallback.
-        const ids = [t && t.store_transaction_id, t && t.id].filter((x) => typeof x === 'string' && x);
-        const at = Date.parse(t && t.purchase_date);
-        if (ids.length) out.push({ ids, productId, at: Number.isFinite(at) ? at : Date.now() });
-      }
+    for (const t of [...bought, ...subscribed]) {
+      if (!t || t.status === 'refunded') continue;
+      const productId = await storeProductId(t.product_id);
+      if (!isPassProduct(productId)) continue;
+      // The webhook records the store's transaction id; RevenueCat's own id is the fallback.
+      const ids = [t.store_purchase_identifier, t.store_subscription_identifier, t.id].filter((x) => x !== undefined && x !== null && x !== '').map(String);
+      const at = ms(t.purchased_at !== undefined ? t.purchased_at : t.starts_at);
+      if (ids.length) out.push({ ids, productId, at: Number.isFinite(at) ? at : Date.now() });
     }
     return out.sort((a, b) => a.at - b.at);
   } catch (_) { return null; }
@@ -69,7 +105,7 @@ exports.handler = async function (event) {
     const read = () => supabase.from('show_passes').select('id, event_id, product_id, until, transaction_id, refunded_at, created_at').eq('user_id', userId);
     let { data: rows, error } = await read();
     // No place for the show yet, or no way to confirm a purchase: say so, change nothing.
-    if (error || !process.env.REVENUECAT_SECRET_API_KEY) return reply(200, { ready: false, passes: [] });
+    if (error || !rcReady()) return reply(200, { ready: false, passes: [] });
     rows = rows || [];
 
     let body = {};
@@ -116,4 +152,4 @@ exports.handler = async function (event) {
   }
 };
 
-exports._test = { untilFor, purchasesAtRevenueCat, view };
+exports._test = { untilFor, purchasesAtRevenueCat, view, reset: () => { productNames = null; } };

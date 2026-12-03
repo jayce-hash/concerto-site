@@ -236,6 +236,15 @@ async function ghJson(path, opts) {
   if (!r.ok) throw new Error(`GitHub said ${r.status} for ${path.split('?')[0]}`);
   return r.json();
 }
+/** The site's recent change history, read with the publishing token so the repository can be private. */
+async function recentCommits() {
+  if (!process.env.BACKSTAGE_GITHUB_TOKEN) return [];
+  const rows = await ghJson('/commits?per_page=60');
+  return (Array.isArray(rows) ? rows : []).map((c) => ({
+    message: String((c.commit && c.commit.message) || '').slice(0, 600),
+    date: (c.commit && c.commit.author && c.commit.author.date) || null,
+  }));
+}
 async function commitChanges(changes, message, today) {
   if (!process.env.BACKSTAGE_GITHUB_TOKEN) throw new Error('Publishing is not set up yet: BACKSTAGE_GITHUB_TOKEN is missing in Netlify.');
   const branch = process.env.BACKSTAGE_BRANCH || 'main';
@@ -269,4 +278,4 @@ async function commitChanges(changes, message, today) {
   return { sha: made.sha, summary: res.summary, held: res.held };
 }
 
-module.exports = { H, reply, sbAdmin, whoIs, clean, apply, commitChanges, SECTIONS, TYPES, STATUSES, FILES };
+module.exports = { H, reply, sbAdmin, whoIs, clean, apply, commitChanges, recentCommits, SECTIONS, TYPES, STATUSES, FILES };

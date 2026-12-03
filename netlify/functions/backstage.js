@@ -6,7 +6,7 @@
 //   POST { op:'discard', id }        drop a pending edit
 // Publishing is its own function (backstage-publish-background) because one commit of the
 // venue file can take longer than a normal function is allowed to run.
-const { reply, sbAdmin, whoIs, clean } = require('./lib/backstage');
+const { reply, sbAdmin, whoIs, clean, recentCommits } = require('./lib/backstage');
 
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return reply(204, {});
@@ -28,6 +28,11 @@ exports.handler = async (event) => {
       ]);
       if (p.error || d.error) throw new Error('Could not read the changes. Has backstage-setup.sql been run?');
       return reply(200, { pending: p.data || [], published: d.data || [] });
+    }
+
+    if (event.httpMethod === 'GET' && q.op === 'updates') {
+      // Never fails the page: an empty list reads as "no recent updates".
+      try { return reply(200, { commits: await recentCommits() }); } catch (_) { return reply(200, { commits: [] }); }
     }
 
     if (event.httpMethod !== 'POST') return reply(400, { error: 'Unknown request.' });

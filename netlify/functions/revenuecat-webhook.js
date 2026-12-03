@@ -78,19 +78,24 @@ async function recordShowPass(supabase, userId, e) {
   if (error && error.code !== '23505') throw error;
 }
 // Whether RevenueCat itself says this customer holds the membership right now. Used only when a
-// membership moves between accounts, and only when REVENUECAT_SECRET_API_KEY is set; without the
-// key this answers null and the webhook behaves exactly as it did before.
+// membership moves between accounts, and only when the read-only V2 key and the project id are
+// set in Netlify; without them this answers null and the webhook behaves as it did before.
+// The project has one entitlement (Concerto+), so any active entitlement is the membership.
 async function membershipAtRevenueCat(appUserId) {
   const key = process.env.REVENUECAT_SECRET_API_KEY;
-  if (!key) return null;
+  const project = process.env.REVENUECAT_PROJECT_ID;
+  if (!key || !project) return null;
   try {
-    const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`, { headers: { Authorization: `Bearer ${key}` } });
+    const res = await fetch(`https://api.revenuecat.com/v2/projects/${encodeURIComponent(project)}/customers/${encodeURIComponent(appUserId)}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (res.status === 404) return { active: false, expiresAt: null };
     if (!res.ok) return null;
-    const premium = ((await res.json()).subscriber || {}).entitlements;
-    const held = premium && premium.premium;
-    if (!held) return { active: false, expiresAt: null };
-    const expires = held.grace_period_expires_date || held.expires_date || null;
-    return { active: !expires || Date.parse(expires) > Date.now(), expiresAt: expires ? new Date(expires).toISOString() : null };
+    const items = (((await res.json()).active_entitlements || {}).items) || [];
+    if (!items.length) return { active: false, expiresAt: null };
+    const ends = items.map((x) => (x && x.expires_at != null ? (typeof x.expires_at === 'number' ? x.expires_at : Date.parse(x.expires_at)) : null));
+    if (ends.some((t) => t === null)) return { active: true, expiresAt: null };
+    const last = Math.max(...ends.filter(Number.isFinite));
+    if (!Number.isFinite(last)) return null;
+    return { active: last > Date.now(), expiresAt: new Date(last).toISOString() };
   } catch (_) { return null; }
 }
 function premiumEvent(e) {
