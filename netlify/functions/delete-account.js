@@ -23,7 +23,12 @@ exports.handler = async function (event) {
     if (error || !user) {
       return { statusCode: 401, body: JSON.stringify({ error: 'Invalid session' }) };
     }
-    await supabase.from('profiles').delete().eq('id', user.id);
+    // The device tokens used for this account's notifications go with it. The phone registers a
+    // fresh one, without an account, the next time the app opens. Not finding any is not a failure.
+    try { await supabase.from('push_tokens').delete().eq('user_id', user.id); } catch (_) { /* carry on */ }
+    const { error: profileErr } = await supabase.from('profiles').delete().eq('id', user.id);
+    // Keep the authentication account available for a retry if profile removal fails.
+    if (profileErr) throw profileErr;
     const { error: delErr } = await supabase.auth.admin.deleteUser(user.id);
     if (delErr) throw delErr;
     return {

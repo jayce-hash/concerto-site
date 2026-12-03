@@ -1,3 +1,34 @@
+/* Download taps: one GA4 event per tap on any App Store link or "Open in Concerto" button,
+   with the page type and the link's campaign token (ct=website-venue and so on). Listens in
+   the capture phase so it runs before the app-link handler redirects the page. */
+(function () {
+  function pageType(p) {
+    var m = p.match(/^\/(venue|tour|setlist|partners)\b/); if (m) return m[1];
+    return p === '/' ? 'home' : p.replace(/^\//, '').replace(/\.html$/, '') || 'home';
+  }
+  document.addEventListener('click', function (e) {
+    var growth = e.target && e.target.closest ? e.target.closest('a[data-growth-action]') : null;
+    if (growth && typeof window.gtag === 'function') {
+      try { window.gtag('event', 'planning_link_tap', { action: growth.getAttribute('data-growth-action'), page_type: pageType(location.pathname), page_path: location.pathname, transport_type: 'beacon' }); } catch (_) {}
+    }
+    var a = e.target && e.target.closest ? e.target.closest('a[href*="apps.apple.com"], a[href*="play.google.com"], a[data-app-link]') : null;
+    if (!a || typeof window.gtag !== 'function') return;
+    var href = a.getAttribute('href') || '', ct = (href.match(/[?&]ct=([^&]+)/) || [])[1] || '';
+    var deep = a.getAttribute('data-app-link') || '';
+    var product = /medley:\/\/|id6835662934/.test(deep + ' ' + href) ? 'medley' : /reprise:\/\/|id6835579530/.test(deep + ' ' + href) ? 'reprise' : 'concerto';
+    var store = /play\.google\.com/.test(href) || (/Android/i.test(navigator.userAgent) && product === 'concerto') ? 'google_play' : 'app_store';
+    if (!ct && store === 'google_play') { try { ct = new URLSearchParams(new URL(href).searchParams.get('referrer') || '').get('utm_campaign') || ''; } catch (_) {} }
+    if (deep && product !== 'concerto' && !/iPhone|iPad|iPod/.test(navigator.userAgent) && a.getAttribute('data-else')) return;
+    try {
+      window.gtag('event', 'app_store_tap', {
+        campaign: ct, product: product, store: store, page_type: pageType(location.pathname), page_path: location.pathname,
+        link_text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 60),
+        transport_type: 'beacon'
+      });
+    } catch (_) {}
+  }, true);
+})();
+
 /* Partner counts: one helper for Google Analytics and the partner monthly report.
    partner_impression and partner_tap also go to Concerto's own analytics (netlify/functions/track.js),
    with a random id this browser keeps for itself. No cookies, account or location. Demo partners skipped. */
@@ -21,7 +52,7 @@
   function hide() { document.querySelectorAll('.c-stores .c-store-play').forEach(function (a) { a.style.display = 'none'; }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide); else hide();
 })();
-/* Android: every App Store link goes to Google Play instead, keeping its campaign name (ct) as the
+/* Android: Concerto App Store links go to Google Play instead, keeping its campaign name (ct) as the
    Play install referrer. Static links are rewritten on load; links built later (show cards, Perk
    popups, "Open in Concerto") are caught on tap, before any other click handler runs. The paired
    badges skip the App Store badge on Android and keep only Google Play. */
@@ -29,12 +60,13 @@
   if (!/Android/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '')) return;
   var PLAY = 'https://play.google.com/store/apps/details?id=com.v8ef92dbd0a8.www';
   function playFor(href) {
-    var ct = (String(href).match(/[?&]ct=([^&]+)/) || [])[1] || 'website-default';
-    return PLAY + '&referrer=' + encodeURIComponent('utm_source=concertocity&utm_campaign=' + decodeURIComponent(ct));
+    var ct = 'website-default';
+    try { var u = new URL(href, location.origin); ct = u.searchParams.get('ct') || new URLSearchParams(u.searchParams.get('referrer') || '').get('utm_campaign') || ct; } catch (_) {}
+    return PLAY + '&referrer=' + encodeURIComponent('utm_source=concertocity&utm_campaign=' + ct);
   }
   window.ccPlayFor = playFor;
   function rewrite(root) {
-    (root || document).querySelectorAll('a[href*="apps.apple.com"]').forEach(function (a) {
+    (root || document).querySelectorAll('a[href*="apps.apple.com"][href*="id6744903414"]').forEach(function (a) {
       if (a.closest('.c-stores')) { a.style.display = 'none'; return; }
       a.setAttribute('href', playFor(a.getAttribute('href')));
     });
@@ -68,10 +100,9 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner); else banner();
   document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href*="apps.apple.com"]') : null;
+    var a = e.target && e.target.closest ? e.target.closest('a[href*="apps.apple.com"][href*="id6744903414"]') : null;
     if (!a) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (typeof window.gtag === 'function') { try { window.gtag('event', 'app_store_tap', { store: 'google_play', campaign: (a.getAttribute('href').match(/[?&]ct=([^&]+)/) || [])[1] || '', page_path: location.pathname, transport_type: 'beacon' }); } catch (_) {} }
     window.open(playFor(a.getAttribute('href')), a.target === '_blank' ? '_blank' : '_self', 'noopener');
   }, true);
 })();
@@ -494,6 +525,10 @@ document.addEventListener('DOMContentLoaded', function () {
   function wireAppLinks() {
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
     document.querySelectorAll('[data-app-link]').forEach(function (a) {
+      if (a.dataset.ccAppBound) return; a.dataset.ccAppBound = '1';
+      if (!ios && a.getAttribute('data-else') && /^medley:\/\//.test(a.getAttribute('data-app-link') || '') && !a.querySelector('img')) {
+        a.textContent = 'Explore Medley (iPhone)';
+      }
       a.addEventListener('click', function (e) {
         // An iPhone-only app (Medley): everywhere else the button leads to its page on this site.
         if (!ios) { var other = a.getAttribute('data-else'); if (other) { e.preventDefault(); window.location.href = other; } return; }
@@ -1045,28 +1080,6 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 
-/* Download taps: one GA4 event per tap on any App Store link or "Open in Concerto" button,
-   with the page type and the link's campaign token (ct=website-venue and so on). Listens in
-   the capture phase so it runs before the app-link handler redirects the page. */
-(function () {
-  function pageType(p) {
-    var m = p.match(/^\/(venue|tour|setlist|partners)\b/); if (m) return m[1];
-    return p === '/' ? 'home' : p.replace(/^\//, '').replace(/\.html$/, '') || 'home';
-  }
-  document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href*="apps.apple.com"], a[href*="play.google.com"], a[data-app-link]') : null;
-    if (!a || typeof window.gtag !== 'function') return;
-    var href = a.getAttribute('href') || '', ct = (href.match(/[?&]ct=([^&]+)/) || [])[1] || '';
-    try {
-      window.gtag('event', 'app_store_tap', {
-        campaign: ct, page_type: pageType(location.pathname), page_path: location.pathname,
-        link_text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 60),
-        transport_type: 'beacon'
-      });
-    } catch (_) {}
-  }, true);
-})();
-
 /* V9: answers before questions. Upcoming shows on venue pages, tour dates on tour pages,
    and venue guides linked from every show list. Same Ticketmaster feed the app uses. */
 (function () {
@@ -1080,8 +1093,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function clock(lt) { try { return new Date('1970-01-01T' + lt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
   function dayParts(d) { var t = new Date(d + 'T12:00:00'); return { dow: t.toLocaleDateString(undefined, { weekday: 'short' }), mon: t.toLocaleDateString(undefined, { month: 'short' }), day: String(t.getDate()), year: t.getFullYear() }; }
   function bindAppLink(a) {
+    if (a.dataset.ccAppBound) return a; a.dataset.ccAppBound = '1';
     a.addEventListener('click', function (e) {
-      if (typeof window.gtag === 'function') { try { window.gtag('event', 'app_store_tap', { campaign: (a.getAttribute('href').match(/[?&]ct=([^&]+)/) || [])[1] || '', page_type: location.pathname.split('/')[1] || 'home', page_path: location.pathname, link_text: (a.textContent || '').trim().slice(0, 60), transport_type: 'beacon' }); } catch (_) {} }
       if (!ios) return;
       e.preventDefault(); e.stopPropagation();
       var store = a.getAttribute('href'), app = a.getAttribute('data-app-link'), t0 = Date.now(), left = false;
@@ -1102,7 +1115,18 @@ document.addEventListener('DOMContentLoaded', function () {
     return vidx;
   }
   function slugFor(m, name) { var k = norm(name); if (m[k]) return m[k]; for (var n in m) { if (n.length > 6 && (k.indexOf(n) === 0 || n.indexOf(k) === 0)) return m[n]; } return null; }
-  function realEvent(ev) { var c = ev.dates && ev.dates.status && ev.dates.status.code; return c !== 'cancelled' && c !== 'postponed'; }
+  function realEvent(ev) {
+    if (!ev || !ev.id || !ev.dates || !ev.dates.start) return false;
+    var c = ev.dates.status && ev.dates.status.code, d = ev.dates.start.localDate;
+    if (c === 'cancelled' || c === 'postponed') return false;
+    if (ev.dates.start.dateTBA || ev.dates.start.dateTBD || !/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return false;
+    var parsed = new Date(d + 'T00:00:00Z');
+    return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === d;
+  }
+  function uniqueEvents(list) {
+    var seen = new Set();
+    return list.filter(function (ev) { if (seen.has(ev.id)) return false; seen.add(ev.id); return true; });
+  }
   function supportActs(ev, headliner) {
     var at = (ev._embedded && ev._embedded.attractions) || []; var h = norm(headliner);
     return at.map(function (a) { return a.name; }).filter(function (n) { return n && norm(n) !== h; }).slice(0, 3);
@@ -1146,7 +1170,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var v = ev._embedded && ev._embedded.venues && ev._embedded.venues[0]; var got = norm(v && v.name);
         return got && (got === want || got.indexOf(want) === 0 || want.indexOf(got) === 0);
       });
-      var seen = {}; list = list.filter(function (ev) { var k = ev.name + (ev.dates && ev.dates.start && ev.dates.start.localDate); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
+      list = uniqueEvents(list).slice(0, 6);
       if (!list.length) return;
       var ol = host.querySelector('.c-up-list');
       list.forEach(function (ev) {
@@ -1186,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var at = (ev._embedded && ev._embedded.attractions) || [];
         return at.some(function (a) { var n = norm(a.name); return prefix ? n.indexOf(want) === 0 : n === want; });
       });
-      var seen = {}; list = list.filter(function (ev) { var v = ev._embedded.venues && ev._embedded.venues[0] || {}; var k = (v.name || '') + (ev.dates && ev.dates.start && ev.dates.start.localDate); if (seen[k]) return false; seen[k] = 1; return true; });
+      list = uniqueEvents(list.filter(function (ev) { return !!(ev._embedded && ev._embedded.venues && ev._embedded.venues[0] && ev._embedded.venues[0].name); }));
       if (!list.length) return;
       var ol = host.querySelector('.c-up-list');
       list.forEach(function (ev, i) {

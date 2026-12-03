@@ -15,6 +15,7 @@ subprocess.run([sys.executable, str(root/'scripts'/'seo-polish.py')], cwd=root, 
 subprocess.run([sys.executable, str(root/'build_sitemap.py')], cwd=root, check=True)
 
 subprocess.run([sys.executable, str(root/'scripts'/'align-dec1-copy.py')], cwd=root, check=True)
+subprocess.run([sys.executable, str(root/'scripts'/'align-growth-links.py')], cwd=root, check=True)
 
 for script in ('validate-brand-system.js', 'validate-release.js', 'validate-deploy.js',
                'validate-seo.js', 'validate-links.js'):

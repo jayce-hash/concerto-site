@@ -27,11 +27,12 @@
 </ul>
 <p><strong>b. Camera &amp; Photo Access (Concerto+)</strong></p>
 <ul>
-<li>To use the <strong>Bag Check</strong> feature, Concerto requires temporary access to your device’s camera or photo library. Images captured or uploaded are processed by our computer vision AI solely to estimate bag dimensions and structure against official venue policies.</li>
+<li>To use the <strong>Bag Check</strong> feature, Concerto requires temporary access to your device’s camera or photo library. The photo you take or choose is sent through Concerto’s server to Anthropic, which compares it with the venue’s published bag policy and returns the result. Concerto does not store the photo. Keep anything personal out of the picture.</li>
+<li>If you ask Concerto to read your seat from a <strong>ticket screenshot</strong>, a smaller copy of that image is sent the same way to read the section, row, seat and entrance. Concerto asks before sending it and does not store it. You can type your seat instead.</li>
 </ul>
 <p><strong>c. Non-Personal Information</strong></p>
 <ul>
-<li>Device type, operating system, and anonymous usage statistics.</li>
+<li>Device type, operating system, and usage statistics, described under Service Providers below.</li>
 <li>Search queries, setlist views, and app interactions used to improve functionality.</li>
 </ul>
 <h2>2. How We Use Your Information</h2>
@@ -45,7 +46,7 @@
 <h2>3. Sharing Your Information</h2>
 <p><strong>We do not sell your personal data.</strong> We only share information with trusted third-party services as strictly necessary for:</p>
 <ul>
-<li><strong>AI Processing:</strong> Anonymized image data and itinerary prompts may be processed by secure third-party AI partners to generate Bag Check verdicts.</li>
+<li><strong>AI Processing:</strong> The photos you submit to Bag Check or ticket reading, the questions you ask Concerto AI, and the details of a night you ask Concerto to plan are processed by Anthropic to produce the result you asked for.</li>
 <li><strong>Payment Processing:</strong> Managed securely by the App Store.</li>
 <li><strong>App Infrastructure:</strong> Analytics, crash reporting, and location-based mapping providers. All partners comply with strict data protection standards.</li>
 </ul>
@@ -54,7 +55,7 @@
 <ul>
 <li><strong>Location &amp; Camera:</strong> You can revoke access at any time via your device’s system settings. Note that revoking these will disable features like Bag Check and localized City Guides.</li>
 <li><strong>Communications:</strong> You can opt out of promotional emails or notifications at any time.</li>
-<li><strong>Data Deletion:</strong> You may request to permanently delete your account and associated data by contacting us at <a href="mailto:support@concertocity.com">support@concertocity.com</a>.</li>
+<li><strong>Data Deletion:</strong> You can delete your account in the app, under Account, or by contacting us at <a href="mailto:support@concertocity.com">support@concertocity.com</a>. This removes your account and what is saved on it, in Concerto, Reprise and Medley. Usage statistics already recorded are kept without your account. Deleting an account does not cancel a subscription; cancel that with Apple first.</li>
 </ul>
 <h2>5. Data Security</h2>
 <p>We use reasonable technical and organizational safeguards designed to protect information from unauthorized access, loss, misuse, or alteration. No online service can guarantee absolute security.</p>
@@ -62,9 +63,11 @@
 <p>Concerto is not intended for users under the age of 13. We do not knowingly collect personal information from children. If you believe a child has provided data, please contact us immediately so we can remove it.</p>
 <h2>7. Updates to This Policy</h2>
 <p>We may update this policy from time to time as we introduce new features. If we make significant changes, we will notify users via the app or email. Continued use of the app after changes implies acceptance of the updated policy.</p></div></section><section><h2>8. Service Providers and Cookies</h2><p>Concerto uses a small number of service providers to run the app and website. They process information to provide their service to us.</p><ul>
-<li><strong>Supabase</strong>: account sign-in and your saved shows, favorites, and preferences, along with the device push tokens used to deliver the notifications you turn on. It also stores Concerto’s anonymous usage statistics: which screens and features are used, and when a Concerto Partner’s card is shown or tapped. These are tied to a random ID made on your device or in your browser, never to your name or location, and the app lets you turn them off in Settings.</li>
+<li><strong>Supabase</strong>: account sign-in and your saved shows, favorites, and preferences, along with the device push tokens used to deliver the notifications you turn on. It also stores Concerto’s usage statistics: which screens and features are used, and when a Concerto Partner’s card is shown or tapped. These are tied to a random ID made on your device or in your browser and, when you are signed in to the app, to your account. They do not include your name, email or precise location, and the app lets you turn them off in Settings.</li>
 <li><strong>Apple and RevenueCat</strong>: Concerto+ subscriptions and purchase status. Concerto does not receive your card details.</li>
-<li><strong>Anthropic</strong>: processes the questions you ask Concerto AI and the information you submit to Bag Check to produce that result. Concerto does not send your name or account with them. Concerto also keeps the text of questions asked of Concerto AI, with the venue or tour it was about, to see what fans need and improve the guides. They are stored without your name, account, IP address, or device ID.</li>
+<li><strong>Apple Maps</strong>: when you use Leave Time, where you are and where your night starts are sent to Apple’s maps service to estimate the trip. Concerto does not store them.</li>
+<li><strong>Expo</strong>: delivers the notifications you turn on, using your device’s push token.</li>
+<li><strong>Anthropic</strong>: processes the questions you ask Concerto AI, the photos you submit to Bag Check or ticket reading, and the night you ask Concerto to plan, to produce that result. Concerto does not add your name or account to them; a photo or a question contains whatever you put in it. Concerto also keeps the text of questions asked of Concerto AI, with the venue or tour it was about, to see what fans need and improve the guides. They are stored without your name, account, IP address, or device ID.</li>
 <li><strong>Google Places and Ticketmaster</strong>: venue photos and details, and event and artist information. These requests describe the venue or artist being looked up, not your account.</li>
 <li><strong>Netlify</strong>: hosts the website and handles its requests, including an approximate location from your IP address to show shows near you.</li>
 <li><strong>Google Analytics</strong> (website only): measures how the website is used, using cookies. It runs only if you choose Accept when the website asks. See the <a href="/cookies">Cookie Policy</a> to change your choice.</li>

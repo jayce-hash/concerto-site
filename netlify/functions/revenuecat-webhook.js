@@ -34,18 +34,72 @@ function iso(ms) {
 function isShowPass(e) {
   return /show|album_pass/i.test(String(e.product_id || ''));
 }
+// The app says how long the pass lasts (its show, through the morning after). That value comes
+// from the phone, so it is only believed within reason: a show can be on sale up to about
+// eighteen months ahead, and nothing further out than two years is a real show date.
+const PASS_LIMIT_MS = 730 * 86400000;
 function showPassUntil(e) {
   const attr = e.subscriber_attributes && e.subscriber_attributes.show_pass_until;
   const fromApp = attr && Date.parse(attr.value);
-  if (fromApp && fromApp > Date.now()) return new Date(fromApp).toISOString();
   const bought = Number(e.purchased_at_ms) || Date.now();
+  if (fromApp && fromApp > Date.now() && fromApp <= bought + PASS_LIMIT_MS) return new Date(fromApp).toISOString();
   return new Date(bought + 7 * 86400000).toISOString();
+}
+// Which show the pass was bought for, when the app said. Kept beside the pass so each pass can
+// be tied to its show. Only letters, numbers, dashes and underscores are kept.
+function showPassEvent(e) {
+  const attr = e.subscriber_attributes && e.subscriber_attributes.show_pass_event;
+  const id = attr && typeof attr.value === 'string' ? attr.value.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80) : '';
+  return id || null;
+}
+// RevenueCat sends an event again when it does not hear back in time. One purchase is one pass.
+async function recordShowPass(supabase, userId, e) {
+  const transactionId = e.transaction_id || null;
+  if (transactionId) {
+    const { data: seen, error } = await supabase.from('show_passes').select('id').eq('user_id', userId).eq('transaction_id', transactionId).limit(1);
+    if (error) throw error;
+    if (seen && seen.length) return;
+  }
+  const row = { user_id: userId, until: showPassUntil(e), transaction_id: transactionId };
+  const eventId = showPassEvent(e);
+  if (eventId) {
+    // The show's id is stored once the table has a place for it (supabase/staged-2026-12-03-purchases.sql).
+    // Until then the insert below is exactly what it has always been.
+    const { error } = await supabase.from('show_passes').insert({ ...row, event_id: eventId, product_id: String(e.product_id || '').slice(0, 120) || null });
+    // 23505: this purchase, or a pass for this show, is already recorded. One is enough.
+    if (!error || error.code === '23505') return;
+    if (!/event_id|product_id|column|schema cache/i.test(String(error.message || '')) && error.code !== '42703' && error.code !== 'PGRST204') throw error;
+  }
+  // Without a show, the product is still kept when the table can hold it, so the purchase can
+  // be tied to its show later (netlify/functions/passes.js).
+  const withProduct = await supabase.from('show_passes').insert({ ...row, product_id: String(e.product_id || '').slice(0, 120) || null });
+  if (!withProduct.error || withProduct.error.code === '23505') return;
+  const { error } = await supabase.from('show_passes').insert(row);
+  if (error && error.code !== '23505') throw error;
+}
+// Whether RevenueCat itself says this customer holds the membership right now. Used only when a
+// membership moves between accounts, and only when REVENUECAT_SECRET_API_KEY is set; without the
+// key this answers null and the webhook behaves exactly as it did before.
+async function membershipAtRevenueCat(appUserId) {
+  const key = process.env.REVENUECAT_SECRET_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!res.ok) return null;
+    const premium = ((await res.json()).subscriber || {}).entitlements;
+    const held = premium && premium.premium;
+    if (!held) return { active: false, expiresAt: null };
+    const expires = held.grace_period_expires_date || held.expires_date || null;
+    return { active: !expires || Date.parse(expires) > Date.now(), expiresAt: expires ? new Date(expires).toISOString() : null };
+  } catch (_) { return null; }
 }
 function premiumEvent(e) {
   // Older/sample events may omit entitlement_ids. When present, never let an
   // unrelated RevenueCat product alter Concerto+.
   return !Array.isArray(e.entitlement_ids) || e.entitlement_ids.length === 0 || e.entitlement_ids.includes('premium');
 }
+
+exports._test = { showPassUntil, showPassEvent, recordShowPass, membershipAtRevenueCat };
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
@@ -68,12 +122,16 @@ exports.handler = async function (event) {
     if (!userId || !UUID.test(userId)) return { statusCode: 200, body: 'ignored' };
     try {
       if (type === 'NON_RENEWING_PURCHASE' || type === 'INITIAL_PURCHASE') {
-        const { error } = await supabase.from('show_passes').insert({ user_id: userId, until: showPassUntil(payload), transaction_id: payload.transaction_id || null });
-        if (error) throw error;
+        await recordShowPass(supabase, userId, payload);
       } else if (type === 'CANCELLATION' && payload.cancel_reason === 'CUSTOMER_SUPPORT') {
         // A refunded pass ends now.
-        const { error } = await supabase.from('show_passes').update({ until: new Date().toISOString() }).eq('user_id', userId).eq('transaction_id', payload.transaction_id || '');
-        if (error) throw error;
+        const now = new Date().toISOString();
+        const marked = await supabase.from('show_passes').update({ until: now, refunded_at: now }).eq('user_id', userId).eq('transaction_id', payload.transaction_id || '');
+        if (marked.error) {
+          // Before the table can record a refund as such, ending the pass is what it always did.
+          const { error } = await supabase.from('show_passes').update({ until: now }).eq('user_id', userId).eq('transaction_id', payload.transaction_id || '');
+          if (error) throw error;
+        }
       }
       return { statusCode: 200, body: 'ok' };
     } catch (err) {
@@ -105,12 +163,17 @@ exports.handler = async function (event) {
         }).in('id', from);
         if (error) throw error;
       }
-      if (to.length) {
+      for (const id of to) {
+        // What moved may not have been a membership at all (a one-show pass moves the same way).
+        // When RevenueCat can be asked, its answer decides; otherwise this is as it was before.
+        const held = await membershipAtRevenueCat(id);
+        if (held && !held.active) continue;
+        const expiresAt = (held && held.expiresAt) || (prior && prior.premium_expires_at) || null;
         const { error } = await supabase.from('profiles').update({
           is_premium: true,
           ...(prior?.premium_tier ? { premium_tier: prior.premium_tier } : {}),
-          ...(prior?.premium_expires_at ? { premium_expires_at: prior.premium_expires_at } : {}),
-        }).in('id', to);
+          ...(expiresAt ? { premium_expires_at: expiresAt } : {}),
+        }).eq('id', id);
         if (error) throw error;
       }
       return { statusCode: 200, body: 'ok' };
