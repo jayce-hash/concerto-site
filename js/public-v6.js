@@ -7,7 +7,7 @@
     return p === '/' ? 'home' : p.replace(/^\//, '').replace(/\.html$/, '') || 'home';
   }
   document.addEventListener('click', function (e) {
-    var growth = e.target && e.target.closest ? e.target.closest('a[data-growth-action]') : null;
+    var growth = e.target && e.target.closest ? e.target.closest('[data-growth-action]') : null;
     if (growth && typeof window.gtag === 'function') {
       try { window.gtag('event', 'planning_link_tap', { action: growth.getAttribute('data-growth-action'), page_type: pageType(location.pathname), page_path: location.pathname, transport_type: 'beacon' }); } catch (_) {}
     }
@@ -71,8 +71,17 @@
       a.setAttribute('href', playFor(a.getAttribute('href')));
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { rewrite(); });
-  else rewrite();
+  // Medley is an iPhone app. On Android its buttons are hidden (css: .is-android [data-ios-app]) and
+  // the header's Get Medley becomes Get Concerto, so the page leads to the tour and to Concerto.
+  document.documentElement.classList.add('is-android');
+  function medleyOff() {
+    document.querySelectorAll('a[data-android-get]').forEach(function (a) {
+      var n = document.createElement('a'); n.className = a.className; n.href = a.getAttribute('data-android-get'); n.rel = 'noopener'; n.textContent = 'Get Concerto';
+      a.parentNode.replaceChild(n, a);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { rewrite(); medleyOff(); });
+  else { rewrite(); medleyOff(); }
   // "Open in Concerto" on Android: open the app if it's installed, otherwise Google Play.
   // Chrome's intent:// link does both in one tap, with no app setup needed.
   document.addEventListener('click', function (e) {
@@ -1194,48 +1203,75 @@ document.addEventListener('DOMContentLoaded', function () {
     }).catch(function () {});
   }
 
-  /* Tour page: where and when it plays, with opening acts and the venue guide for each stop */
+  /* Tour page: where and when it plays, with opening acts and the venue guide for each stop.
+     The section is always on the page and shows one state: loading, the dates, no upcoming dates,
+     or dates unavailable (with Try Again). Cancelled and postponed shows are left out. */
   function tourDates() {
     var host = document.querySelector('[data-tour-dates]'); if (!host) return;
     var artist = host.getAttribute('data-tour-artist'), slug = host.getAttribute('data-tour');
     // Shows that aren't concerts are listed under their own name and outside the Music category.
     var keyword = host.getAttribute('data-tour-keyword') || artist, prefix = host.getAttribute('data-tour-match') === 'prefix';
-    var now = new Date(), end = new Date(now.getTime() + 400 * 86400000);
-    var p = new URLSearchParams({ keyword: keyword, classificationName: 'Music', size: '100', sort: 'date,asc', startDateTime: now.toISOString().split('.')[0] + 'Z', endDateTime: end.toISOString().split('.')[0] + 'Z' });
-    if (host.hasAttribute('data-tour-any')) p.delete('classificationName');
-    Promise.all([getJSON(FN + '/tm/events.json?' + p), venueIndex()]).then(function (r) {
-      var d = r[0], m = r[1], want = norm(prefix ? keyword : artist);
-      // Only dates where this artist is actually billed: tribute acts and lookalike names stay out.
-      var list = (d && d._embedded && d._embedded.events || []).filter(realEvent).filter(function (ev) {
-        var at = (ev._embedded && ev._embedded.attractions) || [];
-        return at.some(function (a) { var n = norm(a.name); return prefix ? n.indexOf(want) === 0 : n === want; });
-      });
-      list = uniqueEvents(list.filter(function (ev) { return !!(ev._embedded && ev._embedded.venues && ev._embedded.venues[0] && ev._embedded.venues[0].name); }));
-      if (!list.length) return;
-      var ol = host.querySelector('.c-up-list');
-      list.forEach(function (ev, i) {
-        var v = ev._embedded.venues && ev._embedded.venues[0] || {};
-        var city = [v.city && v.city.name, v.state && v.state.stateCode || (v.country && v.country.countryCode !== 'US' ? v.country.name : '')].filter(Boolean).join(', ');
-        var vslug = slugFor(m, v.name);
-        var li = row(ev, {
-          title: function () { return city || v.name || ''; },
-          meta: function () { var acts = supportActs(ev, artist); return [v.name, timeLine(ev), acts.length ? 'With ' + acts.join(', ') : '']; },
-          actions: function () {
-            var g = null; if (vslug) { g = el('a', 'c-up-guide', 'Venue guide'); g.href = '/venue/' + vslug; }
-            return [g, appLink('Save this show', 'concerto://save/' + encodeURIComponent(ev.id), 'website-tour-save'), ticketLink(ev.url)];
-          }
+    var wrap = host.querySelector('.cx-wrap') || host, ol = host.querySelector('.c-up-list'), count = host.querySelector('[data-count]');
+    var parts = { loading: host.querySelector('[data-dates-loading]'), none: host.querySelector('[data-dates-none]'), error: host.querySelector('[data-dates-error]'), dates: host.querySelector('[data-dates-note]') };
+    var status = host.querySelector('[data-dates-status]');
+    var SAY = { loading: 'Loading tour dates', none: 'No upcoming dates listed', error: 'Tour dates are unavailable right now' };
+    function show(state, n) {
+      Object.keys(parts).forEach(function (k) { if (parts[k]) parts[k].hidden = k !== state; });
+      host.setAttribute('data-state', state); host.hidden = false;
+      if (status) status.textContent = state === 'dates' ? (n === 1 ? '1 date listed' : n + ' dates listed') : SAY[state];
+    }
+    function load() {
+      show('loading'); ol.textContent = ''; if (count) count.textContent = '';
+      var old = wrap.querySelector('.c-up-more'); if (old) old.remove();
+      var now = new Date(), end = new Date(now.getTime() + 400 * 86400000);
+      var p = new URLSearchParams({ keyword: keyword, classificationName: 'Music', size: '100', sort: 'date,asc', startDateTime: now.toISOString().split('.')[0] + 'Z', endDateTime: end.toISOString().split('.')[0] + 'Z' });
+      if (host.hasAttribute('data-tour-any')) p.delete('classificationName');
+      Promise.all([getJSON(FN + '/tm/events.json?' + p), venueIndex()]).then(function (r) {
+        var d = r[0], m = r[1], want = norm(prefix ? keyword : artist);
+        // Only dates where this artist is actually billed: tribute acts and lookalike names stay out.
+        var list = (d && d._embedded && d._embedded.events || []).filter(realEvent).filter(function (ev) {
+          var at = (ev._embedded && ev._embedded.attractions) || [];
+          return at.some(function (a) { var n = norm(a.name); return prefix ? n.indexOf(want) === 0 : n === want; });
         });
-        if (i >= 8) li.hidden = true;
-        ol.appendChild(li);
-      });
-      host.querySelector('[data-count]').textContent = list.length === 1 ? '1 date' : list.length + ' dates';
-      if (list.length > 8) {
-        var more = el('button', 'c-up-more', 'Show all ' + list.length + ' dates'); more.type = 'button';
-        more.addEventListener('click', function () { [].forEach.call(ol.children, function (x) { x.hidden = false; }); more.remove(); });
-        host.querySelector('.c-wrap').appendChild(more);
-      }
-      host.hidden = false;
-    }).catch(function () {});
+        list = uniqueEvents(list.filter(function (ev) { return !!(ev._embedded && ev._embedded.venues && ev._embedded.venues[0] && ev._embedded.venues[0].name); }));
+        if (!list.length) { show('none'); return; }
+        list.forEach(function (ev, i) {
+          var v = ev._embedded.venues && ev._embedded.venues[0] || {};
+          var city = [v.city && v.city.name, v.state && v.state.stateCode || (v.country && v.country.countryCode !== 'US' ? v.country.name : '')].filter(Boolean).join(', ');
+          var vslug = slugFor(m, v.name);
+          var li = row(ev, {
+            title: function () { return city || v.name || ''; },
+            meta: function () { var acts = supportActs(ev, artist); return [v.name, timeLine(ev), acts.length ? 'With ' + acts.join(', ') : '']; },
+            actions: function () {
+              var g = null; if (vslug) { g = el('a', 'c-up-guide', 'Venue Guide'); g.href = '/venue/' + vslug; g.setAttribute('data-growth-action', 'tour_to_venue'); }
+              return [appLink('Save This Show', 'concerto://save/' + encodeURIComponent(ev.id), 'website-tour-save'), g, ticketLink(ev.url)];
+            }
+          });
+          if (i >= 8) li.hidden = true;
+          ol.appendChild(li);
+        });
+        if (count) count.textContent = list.length === 1 ? '1 date' : list.length + ' dates';
+        if (list.length > 8) {
+          var more = el('button', 'c-up-more', 'Show All ' + list.length + ' Dates'); more.type = 'button';
+          more.addEventListener('click', function () { [].forEach.call(ol.children, function (x) { x.hidden = false; }); more.remove(); });
+          ol.parentNode.insertBefore(more, ol.nextSibling);
+        }
+        show('dates', list.length);
+      }).catch(function () { show('error'); });
+    }
+    var retry = host.querySelector('[data-dates-retry]'); if (retry) retry.addEventListener('click', load);
+    load();
+  }
+
+  /* Tour page setlist: covered until the reader taps Reveal Setlist, as in the app. Nothing is
+     stored, so every tour page starts covered. The songs are in the page either way. */
+  function setlistVeil() {
+    [].forEach.call(document.querySelectorAll('[data-setlist-veil]'), function (box) {
+      box.classList.add('is-veiled');
+      var open = box.querySelector('[data-setlist-reveal]'), shut = box.querySelector('[data-setlist-hide]');
+      if (open) open.addEventListener('click', function () { box.classList.remove('is-veiled'); var first = box.querySelector('.tx-open a, .tx-open button'); if (first) first.focus({ preventScroll: true }); });
+      if (shut) shut.addEventListener('click', function () { box.classList.add('is-veiled'); if (open) open.focus({ preventScroll: true }); });
+    });
   }
 
   /* Near Me cards: open the right place in the app, and link the venue guide on the site */
@@ -1254,7 +1290,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  function init() { venueUpcoming(); tourDates(); }
+  function init() { venueUpcoming(); tourDates(); setlistVeil(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
@@ -1655,4 +1691,38 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
   spy(); window.addEventListener('scroll', spy, { passive: true });
+})();
+
+// Medley page, Find A Setlist: search the setlists on this site by artist or tour. The index is in
+// the page (written at build time), and every result is a link to that setlist's own page.
+(function () {
+  function start() {
+    var box = document.querySelector('[data-setlist-find]'); if (!box) return;
+    var input = box.querySelector('input'), out = box.querySelector('[data-find-results]'), none = box.querySelector('[data-find-none]'), count = box.querySelector('[data-find-count]');
+    var index = []; try { index = JSON.parse(box.querySelector('[data-find-index]').textContent) || []; } catch (_) {}
+    if (!input || !out || !index.length) return;
+    function fold(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+    var rows = index.map(function (r) { return { slug: r[0], artist: r[1], tour: r[2], songs: r[3], a: fold(r[1]), t: fold(r[2]) }; });
+    var sent = false;
+    function run() {
+      var q = fold(input.value); out.textContent = '';
+      if (!q) { out.hidden = true; none.hidden = true; count.hidden = true; return; }
+      var words = q.split(' ');
+      var hits = rows.filter(function (r) { var hay = r.a + ' ' + r.t; return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
+      // Artists that start with what was typed come first.
+      hits.sort(function (x, y) { return (x.a.indexOf(q) === 0 ? 0 : 1) - (y.a.indexOf(q) === 0 ? 0 : 1) || x.a.localeCompare(y.a); });
+      hits.slice(0, 8).forEach(function (r) {
+        var li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), sm = document.createElement('small');
+        a.href = '/setlist/' + r.slug; a.setAttribute('data-growth-action', 'medley_search_result');
+        b.textContent = r.artist; sm.textContent = r.tour + ' · ' + r.songs + (r.songs === 1 ? ' song' : ' songs');
+        a.appendChild(b); a.appendChild(sm); li.appendChild(a); out.appendChild(li);
+      });
+      out.hidden = !hits.length; none.hidden = !!hits.length; count.hidden = !hits.length;
+      count.textContent = hits.length === 1 ? '1 setlist' : hits.length > 8 ? 'Showing 8 of ' + hits.length + ' setlists. Keep typing to narrow it down.' : hits.length + ' setlists';
+      if (!sent && typeof window.gtag === 'function') { sent = true; try { window.gtag('event', 'setlist_search', { page_path: location.pathname }); } catch (_) {} }
+    }
+    input.addEventListener('input', run);
+    if (input.value) run();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

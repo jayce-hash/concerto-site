@@ -95,6 +95,37 @@ def mobile_menu(path='/'):
     return ('<div class="mn-list">' + ''.join(row(l, h, 'mn-link') for l, h in NAV) + '</div>'
             '<div class="mn-small">' + ''.join(row(l, h, 'mn-sm') for l, h in MOBILE_SMALL) + '</div>')
 
+def _medley_store(ct):
+    """Medley's App Store page (data/family.json), tagged for the header. Empty until it is live."""
+    import json as _json, pathlib as _pl
+    try: store = (_json.loads((_pl.Path(__file__).resolve().parent.parent / 'data' / 'family.json').read_text()).get('medley') or {}).get('store') or ''
+    except Exception: store = ''
+    return f'{store}?pt={_PT}&ct={ct}&mt=8' if store.startswith('https://apps.apple.com/') else ''
+
+
+def header_get(path='/'):
+    """The header's download button. Setlist pages and the Medley page are Medley's, so the button
+    is Get Medley there: on iPhone it opens Medley (this setlist, when there is one) or the App
+    Store; on a computer it opens Medley's App Store page. Medley is an iPhone app, so on Android
+    js/public-v6.js puts Get Concerto back. Everywhere else the button is Get Concerto."""
+    medley = (path == '/medley' or path.startswith('/setlist/')) and _medley_store('x')
+    if medley:
+        slug = path[len('/setlist/'):] if path.startswith('/setlist/') else ''
+        deep = f'medley://setlist/{_e(slug)}' if slug else 'medley://'
+        play = play_link_campaign('website-header-mobile')
+        return (f'<a class="header-get" href="{_medley_store("website-header-mobile")}" data-app-link="{deep}" data-growth-action="header_get_medley" data-android-get="{play}" rel="noopener">Get Medley</a>'
+                f'<span class="dl-wrap"><a class="header-cta" href="{_medley_store("website-header")}" target="_blank" rel="noopener" data-growth-action="header_get_medley" data-android-get="{play_link_campaign("website-header")}">Get Medley</a></span>')
+    return (
+        f'<a class="header-get" href="{app_link_campaign("website-header-mobile")}" rel="noopener">Get Concerto</a>'
+        f'<span class="dl-wrap"><a class="header-cta" href="{app_link_campaign("website-header")}" target="_blank" rel="noopener" data-dl-pop aria-haspopup="dialog">Get Concerto</a>'
+        '<span class="dl-pop" role="dialog" aria-label="Get Concerto on your phone" hidden>'
+        '<img class="dl-qr" src="/img/download-qr.png" width="132" height="132" alt="QR code: download Concerto">'
+        '<span class="dl-copy"><b>Get Concerto on your phone</b><small>Point your phone camera at the code. Free on iPhone and Android.</small>'
+        f'<span class="dl-badges"><a href="{app_link_campaign("website-header-pop")}" target="_blank" rel="noopener"><img src="/img/badges/app-store-black.svg" alt="Download on the App Store" width="120" height="40"></a>'
+        f'<a href="{play_link_campaign("website-header-pop")}" target="_blank" rel="noopener"><img src="/img/badges/google-play.svg" alt="Get it on Google Play" width="135" height="40"></a></span></span>'
+        '</span></span>')
+
+
 def header_html(path='/'):
     def link(label, href):
         active = is_active(href, path)
@@ -110,14 +141,7 @@ def header_html(path='/'):
         f'<nav class="site-nav" aria-label="Main">{main_links}</nav>'
         '<div class="header-actions">'
         '<a class="search-icon" href="/search" aria-label="Search Concerto"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg></a>'
-        f'<a class="header-get" href="{app_link_campaign("website-header-mobile")}" rel="noopener">Get Concerto</a>'
-        f'<span class="dl-wrap"><a class="header-cta" href="{app_link_campaign("website-header")}" target="_blank" rel="noopener" data-dl-pop aria-haspopup="dialog">Get Concerto</a>'
-        '<span class="dl-pop" role="dialog" aria-label="Get Concerto on your phone" hidden>'
-        '<img class="dl-qr" src="/img/download-qr.png" width="132" height="132" alt="QR code: download Concerto">'
-        '<span class="dl-copy"><b>Get Concerto on your phone</b><small>Point your phone camera at the code. Free on iPhone and Android.</small>'
-        f'<span class="dl-badges"><a href="{app_link_campaign("website-header-pop")}" target="_blank" rel="noopener"><img src="/img/badges/app-store-black.svg" alt="Download on the App Store" width="120" height="40"></a>'
-        f'<a href="{play_link_campaign("website-header-pop")}" target="_blank" rel="noopener"><img src="/img/badges/google-play.svg" alt="Get it on Google Play" width="135" height="40"></a></span></span>'
-        '</span></span>'
+        + header_get(path) +
         '<button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span class="menu-bar"></span><span class="menu-bar"></span></button>'
         '</div></div>'
         f'<nav class="mobile-nav" id="site-menu" aria-label="Menu" hidden><div class="mn">{mobile_menu(path)}'

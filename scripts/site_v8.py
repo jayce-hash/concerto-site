@@ -552,6 +552,12 @@ def holiday_directory():
             f'<div class="c-group"><h2 class="c-group-h">The Holiday Tours {STAR}</h2><p class="c-xmas-note">Dates and venue guides for each tour, and the songs where the setlist is in.</p><ul>{tours}</ul></div>'
             '</div>')
 
+def latest_setlists(n):
+    """The newest setlists by the date of the show they came from. Setlists with no show date
+    (a tour playlist) are left out, because there is no performance to date them by."""
+    dated = [(k, v) for k, v in LIVE.items() if (v.get('source') or {}).get('eventDate')]
+    return sorted(dated, key=lambda kv: (kv[1]['source']['eventDate'], kv[0]), reverse=True)[:n]
+
 def setlists_hub():
     """Every setlist, A to Z, under the ones checked most recently. Setlists are what people search
     for most, and Medley is the app for them, so this page opens and closes on Medley."""
@@ -559,10 +565,10 @@ def setlists_hub():
     items = sorted(LIVE.items(), key=lambda kv: (kv[1].get('artist') or '').lower())
     def checked(v):
         import datetime as _dt
-        try: return ' · Checked ' + _dt.date.fromisoformat(v.get('updated') or '').strftime('%b %-d')
+        try: return ' · ' + _dt.date.fromisoformat((v.get('source') or {}).get('eventDate') or '').strftime('%b %-d, %Y')
         except Exception: return ''
-    fresh = sorted(LIVE.items(), key=lambda kv: (kv[1].get('updated') or '', (kv[1].get('source') or {}).get('eventDate') or ''), reverse=True)[:12]
-    recent = '<div class="c-group"><h2 class="c-group-h">Just Updated</h2><ul>' + ''.join(entry(k, v, checked(v)) for k, v in fresh) + '</ul></div>'
+    fresh = latest_setlists(12)
+    recent = '<div class="c-group"><h2 class="c-group-h">Latest Setlists</h2><ul>' + ''.join(entry(k, v, checked(v)) for k, v in fresh) + '</ul></div>'
     body = '<div class="c-group"><h2 class="c-group-h">All Setlists, A To Z</h2><ul>' + ''.join(entry(k, v) for k, v in items) + '</ul></div>'
     store = medley_store('website-setlists-hub')
     get = (f'<p class="c-hub-medley">Want them on your phone? <a href="{e(store)}" data-app-link="medley://" data-else="/medley" rel="noopener">Get Medley, the setlist app by Concerto</a>.</p>' if store else '')
@@ -1120,9 +1126,22 @@ def tour_dates_shell(t):
     # A show is listed on Ticketmaster under its own name and outside the Music category,
     # so its dates are searched by that name, in every category, matching the start of the billing.
     extra = (f' data-tour-keyword="{e(sh.get("searchTerm") or t["artist"])}" data-tour-match="prefix"' + (' data-tour-any' if sh.get('anyCategory') else '')) if sh else ''
-    return (f'<section class="cx-sec c-upcoming" id="dates" data-tour-dates data-tour-artist="{e(t["artist"])}" data-tour="{e(t["tourId"])}"{extra} hidden aria-labelledby="dates-h">'
+    site = (f'<a href="{e(t["tourWebsite"])}" target="_blank" rel="noopener">Official Tour Site</a>' if t.get('tourWebsite') else '')
+    has_songs = bool((SETS.get(t['tourId']) or {}).get('songs'))
+    skel = '<li><i class="tx-s1"></i><div><i class="tx-s2"></i><i class="tx-s3"></i></div></li>' * 3
+    # The section is always on the page. js/public-v6.js shows one state at a time: loading, the
+    # dates, no upcoming dates, or dates unavailable. Without the script, the last line stands.
+    return (f'<section class="cx-sec c-upcoming" id="dates" data-tour-dates data-tour-artist="{e(t["artist"])}" data-tour="{e(t["tourId"])}"{extra} aria-labelledby="dates-h">'
             f'<div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2" id="dates-h">Find Your Show <span class="c-up-count" data-count></span></h2></div>'
-            '<ol class="c-up-list"></ol><p class="cx-note">Save a date in Concerto to bring its venue essentials, nearby places and suggested evening together in Your Night.</p></div></section>')
+            f'<ul class="tx-skel" data-dates-loading aria-hidden="true" hidden>{skel}</ul><p class="sr-only" role="status" data-dates-status></p>'
+            '<ol class="c-up-list"></ol>'
+            '<div class="tx-state" data-dates-none hidden><h3>No Upcoming Dates Listed</h3><p>No upcoming dates are listed for this tour right now. New dates appear here when they are announced.</p>'
+            f'<div class="cx-links">{site}' + ('<a href="#setlist">See The Setlist</a>' if has_songs else '') + '</div></div>'
+            '<div class="tx-state" data-dates-error hidden><h3>Tour Dates Are Unavailable Right Now</h3><p>The dates could not be loaded. Try again in a moment' + (', or check the official tour site' if site else '') + '.</p>'
+            f'<div class="cx-links"><button type="button" class="tx-retry" data-dates-retry>Try Again</button>{site}</div></div>'
+            '<p class="cx-note" data-dates-note hidden>Save a date in Concerto to bring its venue essentials, nearby places and suggested evening together in Your Night.</p>'
+            '<noscript><p class="cx-note">Tour dates load in your browser.' + (f' They are also on the {site.replace("Official Tour Site", "official tour site")}.' if site else '') + '</p></noscript>'
+            '</div></section>')
 
 def cx_panel(anchor, ic, title, meta, body, check=True):
     """An always-open white card, like the app's Setlist card."""
@@ -1152,13 +1171,15 @@ def medley_store(ct='website-setlist'):
     except Exception: store = ''
     return f'{store}?pt=127753814&ct={ct}&mt=8' if store.startswith('https://apps.apple.com/') else ''
 
-def medley_open(slug, label='Open In Medley', cls='c-btn c-btn-navy'):
+def medley_open(slug, label='Open In Medley', cls='c-btn c-btn-navy', action='', ct='website-setlist'):
     """The main button on a setlist page. On iPhone it opens this setlist in Medley when Medley is
     installed and the App Store when it is not (js/public-v6.js). Anywhere else it goes to the
     Medley page, because Medley is an iPhone app."""
-    store = medley_store()
+    store = medley_store(ct)
     if not store: return f'<a class="{cls}" href="/medley">{e(label)}</a>'
-    return f'<a class="{cls}" href="{e(store)}" data-app-link="medley://setlist/{e(slug)}" data-else="/medley" rel="noopener">{e(label)}</a>'
+    track = f' data-growth-action="{action}"' if action else ''
+    # data-ios-app: Medley is an iPhone app, so Android hides this button (js/public-v6.js).
+    return f'<a class="{cls}" href="{e(store)}" data-app-link="medley://setlist/{e(slug)}" data-else="/medley" data-ios-app{track} rel="noopener">{e(label)}</a>'
 
 def medley_close(slug=None):
     """The last thing on a setlist page: Medley, with one line pointing Concerto at the show itself.
@@ -1184,6 +1205,76 @@ def medley_card():
             '<div class="c-medley-act">' + app_store_slot('medley', 'Medley') +
             '<a class="c-link" href="/medley">See How Medley Works</a></div></aside>')
 
+def setlist_stamp(s):
+    """The small date beside a setlist heading. Only dates that mean something to a reader: the show
+    the songs were reported from, or the day the setlist was last checked by hand ("checked").
+    The "updated" field is when the file was last rebuilt, so it is never shown as a verification."""
+    src = s.get('source') or {}
+    if s.get('checked'): return f'Last Checked {pretty_date(s["checked"])}'
+    if src.get('eventDate'): return f'Reported {pretty_date(src["eventDate"])}'
+    return ''
+
+def setlist_line(s):
+    """One plain sentence saying what the setlist is and where it came from, as the app does."""
+    src = s.get('source') or {}; n = songs_word(len(s['songs']))
+    if src.get('eventDate'):
+        kind = 'reported' if src.get('kind') == 'reported' else 'confirmed'
+        where = f', {src["venue"]}' if src.get('venue') else ''
+        return f'{n} from the latest {kind} show{where}, {pretty_date(src["eventDate"])}. Setlists can change from night to night.'
+    if 'apple music' in (s.get('note') or '').lower(): return f'{n} from the official tour playlist on Apple Music. Setlists can change from night to night.'
+    return f'{n} from a reported setlist. Setlists can change from night to night.'
+
+def tour_setlist(t, s):
+    """The tour page's setlist card. The songs are in the page for search engines and for readers
+    without scripts; with scripts they stay covered until the reader taps Reveal Setlist, the same
+    choice the app gives. Nothing is remembered: every tour page starts covered."""
+    slug = t['tourId']; songs = s['songs']
+    m = re.search(r'https://music\.apple\.com/\S+', s.get('note') or '')
+    listen = f'<a class="tx-listen" href="{e(m.group(0).rstrip(".,)"))}" target="_blank" rel="noopener">Listen on Apple Music</a>' if m else ''
+    return ('<div class="tx-set" data-setlist-veil>'
+            f'<p class="tx-setmeta">{e(setlist_line(s))}</p>'
+            '<div class="tx-veil"><p>The songs are hidden so the show can stay a surprise.</p>'
+            '<button type="button" class="c-btn c-btn-navy" data-setlist-reveal data-growth-action="setlist_reveal">Reveal Setlist</button></div>'
+            f'<div class="tx-open">{cx_songs(songs[:8], artist=t["artist"])}'
+            f'<div class="tx-setact"><a class="c-btn c-btn-navy" href="/setlist/{slug}" data-growth-action="tour_to_setlist">View Full Setlist</a>'
+            + (medley_open(slug, 'Open In Medley', 'c-btn c-btn-line', 'tour_open_medley', 'website-tour-setlist') if medley_store() else '')
+            + listen + '<button type="button" class="tx-hide" data-setlist-hide>Hide Setlist</button></div></div>'
+            f'<p class="tx-medline"><img src="{app_icon("medley")}" width="24" height="24" alt="" loading="lazy"><span>Setlists by <a href="/medley">Medley</a>, the setlist app by Concerto.</span></p>'
+            '</div><script>document.currentScript.previousElementSibling.classList.add("is-veiled")</script>')
+
+def setlist_facts(s):
+    """The facts a reader checks first, each under its own label."""
+    src = s.get('source') or {}; rows = []
+    if src.get('eventDate'): rows.append(('Performance', pretty_date(src['eventDate'])))
+    if src.get('venue'): rows.append(('Venue', src['venue']))
+    if not src.get('eventDate'): rows.append(('Source', 'Official Tour Playlist' if 'apple music' in (s.get('note') or '').lower() else 'Reported Setlist'))
+    rows.append(('Songs', str(len(s['songs']))))
+    if s.get('checked'): rows.append(('Last Checked', pretty_date(s['checked'])))
+    return '<dl class="sx-facts">' + ''.join(f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows) + '</dl>'
+
+def setlist_duo(slug, has_tour):
+    """The end of a setlist page: Medley for the setlist, Concerto for the night. On Android the
+    Concerto card comes first and Medley's badge is hidden, because Medley is an iPhone app."""
+    store = medley_store('website-setlist-close')
+    badge = (f'<a class="c-store" data-ios-app href="{e(store)}" target="_blank" rel="noopener" aria-label="Download Medley on the App Store">'
+             '<img src="/img/badges/app-store-white.svg" alt="Download on the App Store" width="160" height="53" loading="lazy"></a>') if store else ''
+    dates = (f'<a class="c-btn c-btn-navy" href="/tour/{e(slug)}" data-growth-action="setlist_to_tour_card">View Tour Dates</a>' if has_tour
+             else '<a class="c-btn c-btn-navy" href="/tours" data-growth-action="setlist_to_tours">Browse Tours</a>')
+    return ('<section class="sx-duo"><div class="c-wrap"><div class="sx-duo-grid">'
+            '<div class="sx-card sx-card-navy" id="medley">'
+            f'<img class="sx-ic" src="{app_icon("medley")}" width="56" height="56" alt="Medley app icon" loading="lazy">'
+            '<p class="sx-k">Medley, By Concerto</p><h2>Keep This Setlist In Medley</h2>'
+            '<p class="sx-b">Save it, open any song in Apple Music or Spotify, and add the whole set to Apple Music as a playlist.</p>'
+            f'<div class="sx-row">{badge}<a class="c-link c-link-white" href="/medley" data-growth-action="setlist_learn_medley">See How Medley Works</a></div>'
+            '<p class="sx-fine">Free on iPhone.</p></div>'
+            '<div class="sx-card sx-card-line" id="show">'
+            '<img class="sx-ic" src="/img/app-icon-256.png" width="56" height="56" alt="Concerto app icon" loading="lazy">'
+            '<p class="sx-k">Going To The Show?</p><h2>Plan The Night In Concerto</h2>'
+            '<p class="sx-b">Find your date, read the venue guide, and plan dinner and travel around the show.</p>'
+            f'<div class="sx-row">{dates}{store_button("website-setlist-show")}</div>'
+            '<p class="sx-fine">Free on iPhone and Android.</p></div>'
+            '</div></div></section>')
+
 def tour_page(t):
     """Same look as the app's tour screen: the artist photo card, the dates, then the setlist
     (or the cast for a show), each as a white card."""
@@ -1194,13 +1285,7 @@ def tour_page(t):
     if songs:
         first, last = songs[0], songs[-1]
         lead = f'<p class="cx-lead"><b>Setlist:</b> {songs_word(len(songs))}, opening with “{e(first)}” and closing with “{e(last)}”.</p>'
-        more = f'<a href="/setlist/{t["tourId"]}">All {songs_word(len(songs))}</a>' if len(songs) > 12 else f'<a href="/setlist/{t["tourId"]}">Setlist page</a>'
-        more += medley_open(t['tourId'], 'See The Full Setlist In Medley', 'cx-medley-link') if medley_store() else ''
-        listen = listen_link(t, s, '')
-        panels.append(cx_panel('setlist', 'music', 'Setlist', f'Updated {pretty_date(s.get("updated"))}' if s.get('updated') else '',
-            cx_songs(songs[:12], artist=t['artist']) +
-            f'<div class="cx-links">{more}{listen}</div>'))
-        panels.append(medley_card())
+        panels.append(cx_panel('setlist', 'music', 'Setlist', setlist_stamp(s), tour_setlist(t, s), check=False))
         chips.append(('setlist', 'Setlist'))
     elif sh:
         lead = f'<p class="cx-lead">{e(sh["body"])}</p>'
@@ -1228,37 +1313,50 @@ def tour_page(t):
         if s:
             panels.append(cx_panel('setlist', 'music', 'Setlist', 'Coming soon', '<p><b>Setlist Coming Soon!</b> Concerto is following this tour. Songs appear here when there is a usable current setlist, never a guessed one.</p>', check=False))
             chips.append(('setlist', 'Setlist'))
-    panels.append(cx_panel('about', 'info', 'About The Tour', '', f'<p>{e(t["artist"])}: {e(t["tourName"])}. Find your date and save the show in Concerto for Your Night, with venue essentials, nearby places and the music. Favorite the artist to keep up with new dates.</p>'
+    panels.append(cx_panel('about', 'info', 'About The Tour', '', f'<p>{e(t["artist"])}: {e(t["tourName"])}. ' + ('For presales, VIP packages and announcements, visit the official tour site. ' if t.get('tourWebsite') else '') + 'In the Concerto app, favorite the artist to follow new dates when available.</p>'
         + (f'<div class="cx-links"><a href="{e(t["tourWebsite"])}" target="_blank" rel="noopener">Official Tour Site</a></div>' if t.get('tourWebsite') else '')))
     chips.append(('about', 'About'))
     more = related_tours(t)
     import datetime as _dt
     _until = HOLIDAY_TOURS.get(t['tourId'])
     _on = bool(_until) and _dt.date.today().isoformat() <= _until
-    kicker = '✦ Holiday concert season' if _on else 'Tour Guide'
+    kicker = '✦ Holiday concert season' if _on else 'Tour'
     more_html = ''.join(f'<a class="cx-tile" href="/tour/{x["tourId"]}"><span class="cx-tile-ic">{icon("mic", 18)}</span><span><b>{e(x["artist"])}</b><small>{e(x["tourName"])}</small></span></a>' for x in more)
     if more: chips.append(('more', 'Also On The Road'))
     close_fine = ('Save your date in Concerto for your venue guide, concert details and a personal evening plan. Free on iPhone and Android.' if sh
                   else 'Save your date in Concerto for the setlist, venue essentials and a personal evening plan. Free on iPhone and Android.')
     return ('<main id="main-content" class="c-page cx">'
-            # Same header as every other page: label, artist, tour, with a small photo on the right. No jump links.
+            # The artist and the tour lead. Two jump links: the dates, and the setlist (or the show).
             + f'<section class="c-hero c-hero-cream c-hero-page"><div class="c-wrap c-hero-inner"><nav class="c-crumbs" aria-label="Breadcrumb"><a href="/tours">Tours</a><span>/</span>{e(t["artist"])}</nav>'
-            f'{eyebrow(kicker)}<h1>{e(t["artist"])}</h1><p class="c-lead">{e(t["tourName"])}</p><div class="c-venue-photo c-artist-photo cx-hphoto" data-artist="{e(t["artist"])}"></div></div></section>'
+            f'{eyebrow(kicker)}<h1>{e(t["artist"])}</h1><p class="tx-tour">{e(t["tourName"])}</p>'
+            '<nav class="tx-jump" aria-label="On this page">' + ''.join(f'<a href="#{a}">{e(l)}</a>' for a, l in chips[:2]) + '</nav>'
+            f'<div class="c-venue-photo c-artist-photo cx-hphoto" data-artist="{e(t["artist"])}"></div></div></section>'
             + tour_dates_shell(t)
-            + '<section class="cx-sec cx-sec-tight"><div class="cx-wrap"><div class="c-venue-plan"><p class="c-eyebrow">Your Night · Free</p><h2 class="cx-h2">Your Show. Your Evening.</h2><p>Once you choose your concert, make the city part of your night. Save your date in Concerto for the venue guide, dining, travel and a personal plan.</p><div class="c-actions"><a class="c-btn c-btn-navy" href="/your-night">Explore Your Night</a><a class="c-link" href="/download">Get Concerto</a></div></div></div></section>'
+            + '<section class="cx-sec cx-sec-tight"><div class="cx-wrap"><div class="tx-yn"><div><p class="tx-k">Your Night · Free In Concerto</p><h2>Your Evening, Thoughtfully Planned.</h2>'
+            '<p class="tx-b">Save your date in Concerto for the venue guide, dining, travel and a personal plan.</p></div>'
+            '<div class="tx-act">' + app_link('tour', t['tourId'], 'Plan Your Night', 'c-btn c-btn-navy').replace(' rel="noopener">', ' data-growth-action="tour_plan_night" rel="noopener">', 1)
+            + '<a class="c-link c-link-white" href="/your-night" data-growth-action="learn_your_night">How Your Night Works</a></div></div></div></section>'
             + f'<section class="cx-sec"><div class="cx-wrap cx-stack">{"".join(panels)}</div></section>'
             + (f'<section class="cx-sec" id="more"><div class="cx-wrap"><div class="cx-sec-head"><h2 class="cx-h2">Also On The Road</h2></div><div class="cx-tiles">{more_html}</div></div></section>' if more else '')
             + close('Make It Your Night.', 'website-tour', close_fine) + '</main>')
 
 def setlist_page(slug, s):
+    """Medley's page: the artist and the tour, the facts, then every song at once. Medley keeps the
+    setlist; Concerto has the dates and the night."""
     t = next((x for x in TOURS if x['tourId'] == slug), None)
     songs = s['songs']
+    tour_line = f'<p class="sx-tour">{e(s.get("tour"))} Setlist</p>' if s.get('tour') else ''
+    # The second button is the only one on Android, where there is no Medley to open.
+    dates = f'<a class="c-btn c-btn-line sx-dates" href="/tour/{slug}" data-growth-action="setlist_to_tour">View Tour Dates</a>' if t else ''
     return ('<main id="main-content" class="c-page">' +
-            f'<section class="c-hero c-hero-cream c-hero-page"><div class="c-wrap c-hero-inner"><nav class="c-crumbs" aria-label="Breadcrumb"><a href="/setlists">Setlists</a><span>/</span>{e(s.get("artist"))}</nav>{eyebrow("Setlist · " + (s.get("tour") or ""))}<h1>{e(s.get("artist"))}</h1>'
-            f'<p class="c-lead">{songs_word(len(songs))}. {e(source_label(s))}.</p><div class="c-actions">{medley_open(slug)}'
-            + (f'<a class="c-btn c-btn-line" href="/tour/{slug}#dates-h">Tour Dates And Venues</a>' if t else '') + '</div></div></section>'
-            f'<section class="c-section c-white"><div class="c-wrap"><div class="c-songs c-songs-full"><ol class="song-list" data-music="{e(s.get("artist") or "")}">' + ''.join(f'<li>{e(x)}</li>' for x in songs) + '</ol></div></div></section>'
-            + (medley_close(slug) if t else close('Know every word.', 'website-setlist', 'Save your show in Concerto. The setlist, the venue’s bag rules, and a show-day reminder stay with your show. Free on iPhone and Android.')) + '</main>')
+            f'<section class="c-hero c-hero-cream c-hero-page sx-hero"><div class="c-wrap c-hero-inner"><nav class="c-crumbs" aria-label="Breadcrumb"><a href="/setlists">Setlists</a><span>/</span>{e(s.get("artist"))}</nav>'
+            f'<p class="sx-brand"><img src="{app_icon("medley")}" width="28" height="28" alt="">Medley, By Concerto</p>'
+            f'<h1>{e(s.get("artist"))}</h1>{tour_line}{setlist_facts(s)}'
+            f'<div class="c-actions">{medley_open(slug, action="setlist_open_medley")}{dates}</div></div></section>'
+            '<section class="c-section c-white sx-list"><div class="c-wrap"><div class="sx-listhead"><h2>The Setlist</h2>'
+            f'<p>{e(setlist_line(s))}</p></div>'
+            f'<div class="c-songs c-songs-full"><ol class="song-list" data-music="{e(s.get("artist") or "")}">' + ''.join(f'<li>{e(x)}</li>' for x in songs) + '</ol></div></div></section>'
+            + setlist_duo(slug, bool(t)) + '</main>')
 
 def topic_page(key, kicker, h1, lead):
     rows = ''
@@ -1935,10 +2033,31 @@ def reprise_page():
     ])])
     return '<main id="main-content" class="c-page">' + h + shots + what + steps + fam + plus + acc + '</main>'
 
+def medley_find():
+    """Find A Setlist on the Medley page: a search over every setlist page on this site, the latest
+    setlists by show date, and the full list. It links to the setlist pages; it does not copy them.
+    The index is written into the page, so the search works without another request."""
+    index = [[k, v.get('artist') or '', v.get('tour') or '', len(v['songs']), (v.get('source') or {}).get('eventDate') or '']
+             for k, v in sorted(LIVE.items(), key=lambda kv: (kv[1].get('artist') or '').lower())]
+    # Built outside the f-string below: older Pythons do not allow a backslash inside one.
+    index_json = json.dumps(index, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    cards = ''.join(f'<a href="/setlist/{k}" data-growth-action="medley_latest_setlist"><b>{e(v.get("artist"))}</b><small>{e(v.get("tour"))}</small>'
+                    f'<em>{songs_word(len(v["songs"]))} · {pretty_date(v["source"]["eventDate"])}</em></a>' for k, v in latest_setlists(6))
+    return ('<section class="c-section c-white mx-find" id="find"><div class="c-wrap">' + eyebrow('Setlists') + '<h2 class="c-h2">Find A Setlist</h2>'
+            f'<p class="c-body">{len(LIVE)} tours, every song in order. Read any setlist here, or open it in Medley.</p>'
+            '<div class="mx-searchbox" data-setlist-find><label class="mx-label" for="mx-q">Search Artists And Tours</label>'
+            '<div class="mx-field"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>'
+            '<input id="mx-q" type="search" placeholder="Artist or tour" autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="mx-results"></div>'
+            '<p class="mx-count" role="status" data-find-count hidden></p><ul class="mx-results" id="mx-results" data-find-results hidden></ul>'
+            '<p class="mx-none" data-find-none hidden>No setlist matches that yet. Check the spelling, or <a href="/setlists">browse all setlists</a>.</p>'
+            f'<script type="application/json" data-find-index>{index_json}</script></div>'
+            f'<h3 class="mx-sub">Latest Setlists</h3><div class="mx-latest">{cards}</div>'
+            '<a class="c-link" href="/setlists" data-growth-action="medley_browse_setlists">Browse All Setlists</a></div></section>')
+
 def medley_page():
     h = hero('By Concerto', 'Setlists And Streams,<br>In One Place.',
              'Explore the songs, share what you heard, and find links to streams. Medley is the quick way to see what an artist is playing on tour. Search an artist, open the setlist, and play any song in Apple Music or Spotify.',
-             sister_link("medley", "Medley"), None, 'navy', crumbs=app_logo('medley', 'Medley', 744))
+             sister_link("medley", "Medley") + '<a class="c-link" href="#find" data-growth-action="medley_find_setlist">Find A Setlist</a><p class="mx-android">Medley is an iPhone app. Every setlist is free to read here.</p>', None, 'navy', crumbs=app_logo('medley', 'Medley', 744))
     shots = app_shots('medley', [
         ('home', 'Your Shows First', 'The Medley home screen with setlists for saved shows and a list of tours'),
         ('setlist', 'Every Song, In Order', 'A setlist with a Save To Apple Music button'),
@@ -1991,7 +2110,7 @@ def medley_page():
         '<strong>Deleting your account.</strong> In Medley, open Account and choose Delete My Account. That removes the account and everything you added, for all three apps.',
         'Everything else is covered by the <a href="/privacy">Concerto Privacy Policy</a>. Questions: <a href="mailto:support@concertocity.com">support@concertocity.com</a>.',
     ])])
-    return '<main id="main-content" class="c-page">' + h + shots + what + steps + fam + acc + '</main>'
+    return '<main id="main-content" class="c-page">' + h + medley_find() + shots + what + steps + fam + acc + '</main>'
 
 def simple(kicker, h1, lead, actions):
     return '<main id="main-content" class="c-page">' + hero(kicker, h1, lead, actions, None, 'cream', 'c-hero-simple') + '</main>'
@@ -2118,6 +2237,8 @@ def build():
     rewrite('medley.html', medley_page())
     for _rel, _path in (('reprise.html', '/reprise'), ('medley.html', '/medley'), ('credits.html', '/about')):   # the shell came from About: give each its own header
         _s = (ROOT / _rel).read_text()
+        # The shell also carried Concerto's Smart App Banner. On the Medley page Safari offers Medley.
+        if _rel == 'medley.html': _s = _s.replace('<meta name="apple-itunes-app" content="app-id=6744903414">', '<meta name="apple-itunes-app" content="app-id=6835662934">', 1)
         (ROOT / _rel).write_text(re.sub(re.escape(HEADER_START) + r'.*?<!-- CONCERTO_CHROME_HEADER_END -->', lambda _: header_html(_path), _s, flags=re.S))
     _d = (ROOT / 'download.html').read_text()   # the shell came from About: give it its own header
     _d = re.sub(re.escape(HEADER_START) + r'.*?<!-- CONCERTO_CHROME_HEADER_END -->', lambda _: header_html('/download'), _d, flags=re.S)

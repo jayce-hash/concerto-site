@@ -2159,7 +2159,7 @@ h1,h2{font-weight:700}
 .v8 .cx-card summary::-webkit-details-marker{display:none}
 .v8 .cx-ic{flex:none;width:36px;height:36px;border-radius:11px;background:var(--gold-soft);color:#9A7A26;display:flex;align-items:center;justify-content:center}
 .v8 .cx .cx-card-t{font-family:var(--display);font-weight:500;font-size:21px;line-height:1.2;color:var(--navy);margin:0;flex:1;min-width:0}
-.v8 .cx-ver{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--body);color:#8A6C22;white-space:nowrap}
+.v8 .cx-ver{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--body);color:var(--muted);white-space:nowrap}
 .v8 .cx-ver .cx-icon{color:var(--gold-text)}
 .v8 .cx-ver-plain{color:var(--muted);font-weight:600}
 .v8 .cx-chev{flex:none;color:var(--faint);transition:transform .2s}
@@ -3164,3 +3164,126 @@ h1,h2{font-weight:700}
 .v8 [data-hub-editorial][hidden]{display:none}
 .v8 #venue-directory,.v8 #tour-directory{scroll-margin-top:100px}
 @media(max-width:700px){.v8 .c-discovery-grid{grid-template-columns:minmax(0,1fr);gap:16px}.v8 .c-discovery-photo{aspect-ratio:16/9}}
+
+/* ---------------------------------------------------------------------------------------------
+   Tour and setlist pages (Dec 2026). Setlist pages are Medley's (sx-), tour pages are Concerto's
+   (tx-), and the Medley page has Find A Setlist (mx-). Navy, Snow, Silver Mist and Slate only.
+   --------------------------------------------------------------------------------------------- */
+/* Setlist page: the artist and the tour lead; Medley's mark sits small above them */
+.v8 .sx-hero.c-hero-page .c-hero-inner{padding-right:0!important}
+.v8 .sx-brand{display:flex;align-items:center;gap:10px;margin:0 0 18px;font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.v8 .sx-brand img{width:28px;height:28px;border-radius:7px;box-shadow:0 1px 4px rgba(18,30,54,.14)}
+.v8 .sx-tour,.v8 .tx-tour{font-family:var(--display);font-weight:500;font-size:clamp(20px,2.2vw,28px);line-height:1.25;color:var(--navy);margin:10px 0 0;max-width:34ch;text-wrap:balance}
+.v8 .sx-facts{display:flex;flex-wrap:wrap;margin:28px 0 0;border-top:1px solid rgba(18,30,54,.12);border-bottom:1px solid rgba(18,30,54,.12)}
+.v8 .sx-facts div{padding:14px 32px 14px 0;margin-right:32px;border-right:1px solid rgba(18,30,54,.12)}
+.v8 .sx-facts div:last-child{border-right:0;margin-right:0;padding-right:0}
+.v8 .sx-facts dt{font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.v8 .sx-facts dd{margin:0;font:600 16px/1.3 var(--body);color:var(--navy)}
+.v8 .sx-hero .c-actions{margin-top:28px;gap:12px}
+.v8 .sx-list{padding:44px 0 56px}
+.v8 .sx-listhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px 32px;flex-wrap:wrap;margin:0 0 18px}
+.v8 .sx-listhead h2{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.4vw,30px);line-height:1.2;color:var(--navy);margin:0}
+.v8 .sx-listhead p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);max-width:62ch}
+.v8 .sx-list .c-songs{margin:0}
+.v8 .sx-duo{background:#F8F9F9;padding:56px 0 72px;border-top:1px solid #E3E7EC}
+.v8 .sx-duo-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.v8 .sx-card{border-radius:22px;padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:90px}
+.v8 .sx-card-navy{background:var(--navy);color:#fff}
+.v8 .sx-card-line{background:#fff;border:1px solid #E3E7EC;color:var(--navy)}
+.v8 .sx-ic{width:56px;height:56px;border-radius:14px;margin:0 0 20px;box-shadow:0 2px 10px rgba(18,30,54,.16)}
+.v8 .sx-k{font:700 11.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:var(--muted)}
+.v8 .sx-card-navy .sx-k{color:rgba(255,255,255,.7)}
+.v8 .sx-card h2{font-family:var(--display);font-weight:500;font-size:clamp(26px,2.6vw,34px);line-height:1.15;margin:0 0 12px;color:inherit;text-wrap:balance}
+.v8 .sx-b{font-size:16px;line-height:1.6;margin:0 0 24px;color:var(--muted);max-width:44ch}
+.v8 .sx-card-navy .sx-b{color:rgba(255,255,255,.78)}
+.v8 .sx-row{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:auto}
+.v8 .sx-row .c-store img{height:44px;width:auto;display:block}
+.v8 .sx-row .c-stores{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center}
+.v8 .sx-row .c-btn{min-height:44px;padding:0 22px}
+.v8 .sx-fine{font-size:13px;margin:16px 0 0;color:var(--muted)}
+.v8 .sx-card-navy .sx-fine{color:rgba(255,255,255,.66)}
+.v8 .sx-card-navy .c-link-white{text-decoration-color:rgba(255,255,255,.5)}
+/* Android has no Medley: its buttons are hidden and the tour and Concerto come first */
+.is-android .v8 [data-ios-app],.is-android [data-ios-app]{display:none!important}
+.is-android .v8 .sx-dates{background:var(--navy);color:#fff;border-color:var(--navy)}
+.is-android .v8 .sx-card-navy{order:2}
+.v8 .mx-android{display:none;flex-basis:100%;margin:0;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
+.is-android .v8 .mx-android{display:block}
+.is-android .v8 .c-hero .c-applink[data-app="medley"] .c-store{display:none}
+
+/* Tour page */
+.v8 .tx-jump{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 0}
+.v8 .tx-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(18,30,54,.22);font:700 14px/1 var(--body);color:var(--navy);text-decoration:none;background:#fff}
+.v8 .tx-jump a:first-child{background:var(--navy);color:#fff;border-color:var(--navy)}
+.v8 .tx-jump a:focus-visible,.v8 .tx-retry:focus-visible,.v8 .tx-hide:focus-visible,.v8 .mx-field input:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.v8 .tx-skel{list-style:none;margin:0;padding:0}
+.v8 .tx-skel li{display:grid;grid-template-columns:60px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.v8 .tx-skel i{display:block;border-radius:10px;background:#E3E7EC}
+.v8 .tx-s1{height:60px}.v8 .tx-s2{height:16px;width:40%;margin:6px 0 10px}.v8 .tx-s3{height:12px;width:62%}
+@media (prefers-reduced-motion:no-preference){.v8 .tx-skel i{animation:tx-pulse 1.4s ease-in-out infinite}}
+@keyframes tx-pulse{50%{opacity:.55}}
+.v8 .tx-state{border:1px solid #E3E7EC;border-radius:18px;background:#fff;padding:22px 24px}
+.v8 .tx-state h3{font:800 16px/1.3 var(--body);margin:0 0 6px;color:var(--navy)}
+.v8 .tx-state p{margin:0 0 14px;font-size:15px;line-height:1.55;color:var(--muted);max-width:60ch}
+.v8 .tx-state .cx-links{margin:0;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.v8 .tx-retry{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:700 14px/1 var(--body);cursor:pointer}
+.v8 .cx .c-upcoming .cx-note{margin-top:14px}
+.v8 .tx-yn{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:center;background:var(--navy);color:#fff;border-radius:20px;padding:clamp(22px,3vw,34px)}
+.v8 .tx-k{font:700 11.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;color:rgba(255,255,255,.7)}
+.v8 .cx .tx-yn h2{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.4vw,30px);line-height:1.2;margin:0 0 8px;color:#fff;text-wrap:balance}
+.v8 .tx-b{margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.78);max-width:52ch}
+.v8 .tx-act{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.v8 .tx-yn .c-btn-navy{background:#fff;color:var(--navy)}
+.v8 .tx-yn .c-link-white{font-size:14px;text-decoration-color:rgba(255,255,255,.5)}
+.v8 .tx-setmeta{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 14px}
+.v8 .tx-veil{border:1px solid #E3E7EC;border-radius:14px;padding:18px 20px;display:none;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;background:#F8F9F9}
+.v8 .tx-veil p{margin:0;font-size:15px;line-height:1.5;color:var(--navy);font-weight:600}
+.v8 .tx-set.is-veiled .tx-veil{display:flex}
+.v8 .tx-set.is-veiled .tx-open{display:none}
+.v8 .tx-open .cx-songs{columns:2}
+.v8 .tx-setact{display:flex;flex-wrap:wrap;gap:12px 14px;margin-top:16px;align-items:center}
+.v8 .cx-card-b .tx-veil .c-btn,.v8 .cx-card-b .tx-setact a.c-btn{min-height:44px;padding:0 20px;font-size:14px;text-decoration:none;cursor:pointer}
+.v8 .cx-card-b .tx-setact a.c-btn-navy{color:#fff}
+.v8 .tx-hide{background:none;border:0;padding:8px 0;font:600 13.5px/1 var(--body);color:var(--muted);text-decoration:underline;cursor:pointer;margin-left:auto}
+.v8 .tx-medline{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line-soft)}
+.v8 .tx-medline img{width:24px;height:24px;border-radius:6px;flex:none}
+.v8 .cx-card-b .tx-medline a{font-size:13.5px;font-weight:700}
+
+/* Medley page: Find A Setlist */
+.v8 .mx-find{scroll-margin-top:80px}
+.v8 .mx-searchbox{max-width:640px;margin:26px 0 0;display:block}
+.v8 .mx-label{display:block;font:700 13px/1 var(--body);color:var(--navy);margin:0 0 8px}
+.v8 .mx-field{display:flex;align-items:center;gap:12px;border:1px solid rgba(18,30,54,.28);border-radius:14px;padding:0 16px;height:56px;color:var(--muted);background:#F8F9F9}
+.v8 .mx-field input{flex:1;min-width:0;height:100%;border:0;background:none;font:500 16px/1 var(--body);color:var(--navy);outline-offset:6px;border-radius:8px}
+.v8 .mx-field input::placeholder{color:var(--muted)}
+.v8 .mx-count{font-size:13px;color:var(--muted);margin:12px 0 0}
+.v8 .mx-results{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid #E3E7EC}
+.v8 .mx-results a{display:block;padding:13px 2px;border-bottom:1px solid #E3E7EC;text-decoration:none;color:var(--navy)}
+.v8 .mx-results b{display:block;font:800 16px/1.3 var(--body)}
+.v8 .mx-results small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.v8 .mx-none{font-size:15px;color:var(--muted);margin:14px 0 0}
+.v8 .mx-none a{color:var(--navy);font-weight:700}
+.v8 .mx-find h3.mx-sub{font:700 11.5px/1.2 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:44px 0 0;display:block;clear:both}
+.v8 .mx-latest{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 24px}
+.v8 .mx-latest a{display:block;border:1px solid #E3E7EC;border-radius:16px;padding:16px 18px;text-decoration:none;color:var(--navy);background:#fff}
+.v8 .mx-latest a:hover,.v8 .mx-results a:hover b{border-color:rgba(18,30,54,.4);text-decoration:none}
+.v8 .mx-latest b{display:block;font:800 16px/1.3 var(--body)}
+.v8 .mx-latest small{display:block;font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:3px}
+.v8 .mx-latest em{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:10px}
+
+@media (max-width:900px){.v8 .mx-latest{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .v8 .sx-facts{display:grid;grid-template-columns:1fr 1fr}
+  .v8 .sx-facts div{margin:0;padding:12px 12px 12px 0;border-right:0;border-bottom:1px solid rgba(18,30,54,.12)}
+  .v8 .sx-facts div:last-child,.v8 .sx-facts div:nth-last-child(2):nth-child(odd){border-bottom:0}
+  .v8 .sx-facts dd{font-size:15px}
+  .v8 .sx-hero .c-actions .c-btn{width:100%;justify-content:center}
+  .v8 .sx-list{padding:28px 0 40px}.v8 .sx-duo{padding:32px 0 48px}
+  .v8 .sx-duo-grid,.v8 .tx-yn{grid-template-columns:1fr}
+  .v8 .tx-open .cx-songs{columns:1}
+  .v8 .tx-veil .c-btn,.v8 .tx-setact a.c-btn{width:100%;justify-content:center}
+  .v8 .tx-hide{margin-left:0}
+}
+@media (max-width:560px){.v8 .mx-latest{grid-template-columns:1fr}}
+@media (max-width:420px){.v8 .cx .c-upcoming .c-up-actions{gap:6px 11px}.v8 .cx .c-upcoming .c-up-save,.v8 .cx .c-upcoming .c-up-guide,.v8 .cx .c-upcoming .c-up-tix{font-size:12.5px}}
+@media (max-width:380px){.v8 .cx .c-upcoming .c-up-actions{gap:6px 9px}.v8 .cx .c-upcoming .c-up-save,.v8 .cx .c-upcoming .c-up-guide,.v8 .cx .c-upcoming .c-up-tix{font-size:12px}}
